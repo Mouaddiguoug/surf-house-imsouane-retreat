@@ -1,9 +1,24 @@
-import { PackageDay } from "@/features/packages/components/package-day";
-import { PackageFeature } from "@/features/packages/components/package-feature";
-import { PackageHero } from "@/features/packages/components/package-hero";
-import { PackageInclusions } from "@/features/packages/components/package-inclusions";
+import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { BookButton } from "@/features/booking/components/book-button";
+import {
+  ArchChapter,
+  EveningRows,
+  HeroSheet,
+  PILL,
+  PackageClose,
+  PackageIncluded,
+  PackagePageHero,
+} from "@/features/packages/components/package-chapters";
+import {
+  PACKAGE_UI,
+  euros,
+  perLabel,
+} from "@/features/packages/data/package-ui";
 import { packageBySlug } from "@/features/packages/data/packages";
-import type { Locale } from "@/lib/i18n/locale";
+import { localizeHref, type Locale } from "@/lib/i18n/locale";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Every word on the page, in both languages. The English follows the V1.5
@@ -202,61 +217,153 @@ const COPY = {
   },
 } as const satisfies Record<Locale, unknown>;
 
-/** The closing strip's lines, which the route renders. */
-export function customSurfClosing(locale: Locale) {
-  return COPY[locale].closing;
+/** The words the page says itself, around the house's copy. */
+const UI = {
+  en: {
+    facts: "The stay at a glance",
+    price: "Price",
+    extrasLabel: "What you can add",
+    extras: [
+      "Group lessons",
+      "Private coaching",
+      "Board rental",
+      "Wetsuit rental",
+      "Yoga",
+      "Surfskate",
+    ],
+  },
+  fr: {
+    facts: "Le séjour en bref",
+    price: "Prix",
+    extrasLabel: "Ce que tu peux ajouter",
+    extras: [
+      "Cours collectifs",
+      "Coaching privé",
+      "Location de planche",
+      "Location de combinaison",
+      "Yoga",
+      "Surfskate",
+    ],
+  },
+} as const satisfies Record<Locale, unknown>;
+
+type Props = { locale: Locale };
+
+/**
+ * The way in, hero and close alike: the book button, straight to Custom
+ * Surf in the shop, as the home page's pill.
+ */
+function BookPill({ locale, onInk = false }: Props & { onInk?: boolean }) {
+  const pkg = packageBySlug("custom-surf", locale);
+  return (
+    <BookButton
+      packageSlug={pkg.slug}
+      variant={onInk ? "sand" : "shellOutline"}
+      className={cn(PILL, !onInk && "border bg-house-deep/30")}
+    >
+      <span className={cn("pill-disc", !onInk && "bg-house-shell/20")}>
+        <ArrowRight aria-hidden className="size-5" />
+      </span>
+      {pkg.bookLabel}
+    </BookButton>
+  );
 }
 
 /**
- * Custom Surf, as the body of its own page: The Original Stay with the surf
- * a guest chooses on top. The page says what the base is, what can be added,
- * how the two are billed, and the order a booking goes in — in that order,
- * because a reader deciding whether to add surf needs the base settled first.
+ * Custom Surf, as its own page, in the home page's language: The Original
+ * Stay with the surf a guest chooses on top.
+ *
+ * The hero is pinned and the rest is one sand sheet rising over it. The
+ * page says what the surf can be, what the stay is and what can be added
+ * to it, how the two are billed, and the order a booking goes in — base
+ * settled before the extras, because a reader deciding whether to add surf
+ * needs the stay settled first. `children` closes the sheet.
  */
-export function CustomSurfPackage({ locale = "en" }: { locale?: Locale }) {
+export function CustomSurfPackage({
+  locale = "en",
+  children,
+}: {
+  locale?: Locale;
+  children?: ReactNode;
+}) {
   const pkg = packageBySlug("custom-surf", locale);
   const t = COPY[locale];
+  const ui = UI[locale];
+  const secondary = {
+    href: localizeHref(pkg.secondary.href, locale),
+    label: pkg.secondary.label,
+  };
+  const price = pkg.rates
+    ? [
+        {
+          term: ui.price,
+          detail: `${PACKAGE_UI[locale].from} ${euros(pkg.rates.from, locale)} · ${perLabel(pkg, locale)}`,
+        },
+      ]
+    : [];
 
   return (
     <>
-      <PackageHero
-        package={pkg}
+      <PackagePageHero
         id="custom-surf"
-        tone="cream"
+        image={pkg.image}
+        imagePosition={pkg.imagePosition}
+        lines={[pkg.title, pkg.subtitle]}
         lede={t.lede}
-        locale={locale}
+        action={<BookPill locale={locale} />}
+        secondary={secondary}
+        facts={[...price, ...pkg.facts]}
+        factsLabel={ui.facts}
       />
 
-      <PackageFeature
-        id="the-academy"
-        tone="sand"
-        side="left"
-        eyebrow={t.academy.eyebrow}
-        title={t.academy.title}
-        body={[...t.academy.body]}
-        frames={[{ src: "/assets/imsouane_hero.jpg", alt: t.academy.alt }]}
-      />
+      <HeroSheet>
+        <ArchChapter
+          id="the-academy"
+          lines={["Surf if you", "feel like it"]}
+          body={t.academy.body}
+          chips={{ label: ui.extrasLabel, items: ui.extras, optional: true }}
+          image={{
+            src: "/assets/imsouane_hero.jpg",
+            alt: t.academy.alt,
+            position: "60% 50%",
+          }}
+        />
 
-      <PackageInclusions
-        id="how-it-works"
-        tone="cream"
-        heading={t.how.heading}
-        intro={[...t.how.intro]}
-        groups={[
-          { title: t.how.stayTitle, items: [...t.how.stay] },
-          { title: t.how.surfTitle, optional: true, items: [...t.how.surf] },
-        ]}
-        notes={[...t.how.notes]}
-      />
+        <PackageIncluded
+          id="how-it-works"
+          heading={t.how.heading}
+          intro={t.how.intro}
+          groups={[
+            { title: t.how.stayTitle, items: t.how.stay },
+            { title: t.how.surfTitle, items: t.how.surf, optional: true },
+          ]}
+          notes={t.how.notes}
+        />
 
-      <PackageDay
-        id="how-booking-works"
-        locale={locale}
-        heading={t.steps.heading}
-        intro={t.steps.intro}
-        entries={[...t.steps.entries]}
-        note={t.steps.note}
-      />
+        <section className="page-section">
+          <div className="bg-house-evening text-house-shell">
+            <EveningRows
+              id="how-booking-works"
+              heading={t.steps.heading}
+              intro={t.steps.intro}
+              entries={t.steps.entries}
+              note={t.steps.note}
+            />
+          </div>
+        </section>
+
+        <PackageClose
+          id="book"
+          heading={t.closing.heading}
+          body={[t.closing.body]}
+          action={<BookPill locale={locale} onInk />}
+          secondary={secondary}
+          asideTitle={t.closing.whatsapp}
+          locale={locale}
+        />
+
+        {children}
+      </HeroSheet>
     </>
   );
 }

@@ -1,9 +1,31 @@
-import { PackageDay } from "@/features/packages/components/package-day";
-import { PackageFeature } from "@/features/packages/components/package-feature";
-import { PackageHero } from "@/features/packages/components/package-hero";
-import { PackageInclusions } from "@/features/packages/components/package-inclusions";
+import {
+  Footprints,
+  MessageCircle,
+  PersonStanding,
+  Waves,
+} from "lucide-react";
+import Image from "next/image";
+import type { ReactNode } from "react";
+
+import { WHATSAPP_HREF } from "@/components/shared/contact-channels";
+import { buttonVariants } from "@/components/ui/button";
+import { HOME_PROGRAMMES } from "@/features/home/data/home-packages";
+import {
+  ArchChapter,
+  EveningBand,
+  HeroSheet,
+  MottoBand,
+  PILL,
+  PackageClose,
+  PackageIncluded,
+  PackagePageHero,
+  sentences,
+  splitLast,
+} from "@/features/packages/components/package-chapters";
+import { WeekRail } from "@/features/packages/components/week-rail";
 import { packageBySlug } from "@/features/packages/data/packages";
-import type { Locale } from "@/lib/i18n/locale";
+import { localizeHref, type Locale } from "@/lib/i18n/locale";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Every word on the page, in both languages, from the house's own copy
@@ -19,8 +41,6 @@ const COPY = {
       title: "Your level. Your group. Your progress.",
       body: [
         "We all learn differently, and someone catching their first wave doesn't need the same guidance as a surfer who's already comfortable in the water. So The Foundation runs two separate learning groups, each with its own objectives and personalised coaching feedback.",
-        "Beginners build the right foundations from day one: how waves work, getting comfortable with your equipment, and the essentials of paddling, positioning, balance and take-off. Step by step, with time to ask questions and no pressure to keep up with more experienced surfers.",
-        "Intermediate surfers work out what comes next. Taking off a little late, missing the right position, turns that don't quite work the way you imagined: we look closely at what's happening in the water, refine your technique, and you leave with a clearer idea of what to practise.",
       ],
       alt: "A surfer standing up on a small, wind-textured wave at Imsouane while two others paddle back out behind.",
     },
@@ -61,32 +81,44 @@ const COPY = {
         {
           time: "Mon–Tue",
           title: "Good habits, good energy",
-          body: "A little extra attention to movement, learning and concentration: balanced meals, surf sessions, and time to absorb what you've been discovering. Building your foundations without rushing.",
+          body: "Movement, focus and balanced meals: building your foundations without rushing.",
+          src: "/assets/evening_theory.jpg",
+          alt: "A small group in wetsuits standing with their boards on the sand at Imsouane, the hills across the bay behind them.",
         },
         {
           time: "Wed",
           title: "Let's get cooking",
-          body: "The kitchen becomes a place to meet. Our cooking gathering is an invitation to discover recipes, explore the flavours of our kitchen and prepare something together, away from boards and waves.",
+          body: "The kitchen becomes the meeting place, with recipes to discover and cook together.",
+          src: "/assets/book-a-stay/6.jpg",
+          alt: "The house's common room: long dining tables by the windows, and shelves of jars and plants at the kitchen end.",
         },
         {
           time: "Thu",
           title: "Let the good energy flow",
-          body: "More confidence, more shared stories, and time to enjoy the atmosphere of the house. The pleasure of learning and being together stays at the heart of the week.",
+          body: "More confidence, more shared stories, and time to enjoy the house.",
+          src: "/assets/skateboard.JPG",
+          alt: "A girl in a pink skirt riding a skateboard down a concrete ramp in the village while friends and neighbours stand and watch.",
         },
         {
           time: "Fri",
           title: "Couscous Friday",
-          body: "A meal to share around the table, and a moment to look back on the week's waves, small achievements and favourite memories.",
+          body: "A shared meal, with the week's waves and small wins retold around the table.",
+          src: "/assets/surf_fuel.jpg",
+          alt: "Guests at the long table inside the house, mid-meal, a surfboard leaning in the foreground and the house dog underfoot.",
         },
         {
           time: "Sat",
           title: "Movie night or live music",
-          body: "Depending on the house program: a screening, a relaxed cinema night or live music. Carry on the conversations, or simply soak up the atmosphere.",
+          body: "A screening or live music, depending on the house program.",
+          src: "/assets/book-a-stay/5.jpg",
+          alt: "A corner of the lounge: low cushioned seating, a guitar against the wall and a carved surfboard beside the window.",
         },
         {
           time: "Sun",
           title: "A taste of local cuisine",
-          body: "A shared meal inspired by the cooking of our region, bringing everyone together around the table.",
+          body: "A shared meal inspired by the cooking of our region.",
+          src: "/assets/book-a-stay/3.jpg",
+          alt: "The common room in daylight: red rugs and cushions, a carved surfboard, and tables set by the bright windows.",
         },
       ],
       note: "Sunset Tea is complimentary every day. House gatherings, themed meals and evening activities follow the weekly program and may vary from one stay to another.",
@@ -175,8 +207,6 @@ const COPY = {
       title: "Ton niveau. Ton groupe. Ta progression.",
       body: [
         "Nous n'apprenons pas tous de la même manière. Un débutant n'a pas les mêmes besoins qu'un surfeur qui prend déjà des vagues. C'est pourquoi The Foundation propose deux groupes distincts, chacun avec ses objectifs pédagogiques et son suivi personnalisé.",
-        "Débutants : découvre comment fonctionnent les vagues, familiarise-toi avec ton matériel et apprends les gestes essentiels — la rame, le placement, l'équilibre et le take-off. Tu avances étape par étape, avec le temps de poser tes questions, sans avoir à suivre le rythme des surfeurs expérimentés.",
-        "Intermédiaires : tu pars un peu trop tard, ton placement n'est pas toujours le bon ou tes virages ne se passent pas comme prévu ? On t'aide à comprendre ce qui se passe dans l'eau, à affiner ta technique et à identifier ce que tu dois travailler.",
       ],
       alt: "Un surfeur debout sur une petite vague ridée par le vent à Imsouane, deux autres repartant à la rame derrière lui.",
     },
@@ -217,32 +247,44 @@ const COPY = {
         {
           time: "Lun–Mar",
           title: "Prendre de bonnes habitudes",
-          body: "Une attention particulière au corps, à l'apprentissage et à la concentration : des repas équilibrés, du surf, du mouvement et du temps pour assimiler. On construit ses bases, sans se précipiter.",
+          body: "Du mouvement, de la concentration et des repas équilibrés : on construit ses bases sans se précipiter.",
+          src: "/assets/evening_theory.jpg",
+          alt: "Un petit groupe en combinaison debout avec ses planches sur le sable d'Imsouane, les collines de l'autre côté de la baie.",
         },
         {
           time: "Mer",
           title: "Autour de la cuisine",
-          body: "La cuisine devient un lieu de rencontre. Notre rendez-vous culinaire invite à découvrir, préparer et partager des recettes et des saveurs de la maison, loin des planches et des vagues.",
+          body: "La cuisine devient un lieu de rencontre, avec des recettes à découvrir et à préparer ensemble.",
+          src: "/assets/book-a-stay/6.jpg",
+          alt: "La salle commune de la maison : de grandes tables près des fenêtres, et des étagères de bocaux et de plantes côté cuisine.",
         },
         {
           time: "Jeu",
           title: "Laisser place à l'énergie",
-          body: "On prend confiance, on partage davantage et on profite de l'ambiance de la maison. L'esprit est simple : garder le plaisir au cœur de la semaine.",
+          body: "Plus de confiance, plus de partage, et le temps de profiter de la maison.",
+          src: "/assets/skateboard.JPG",
+          alt: "Une fille en jupe rose descend une rampe en béton en skateboard dans le village, sous le regard d'amis et de voisins.",
         },
         {
           time: "Ven",
           title: "Le couscous du vendredi",
-          body: "Un repas à partager autour de la table, et le moment de raconter les vagues de la semaine, les petites réussites et les bons souvenirs.",
+          body: "Un repas à partager, et les vagues et petites réussites de la semaine racontées à table.",
+          src: "/assets/surf_fuel.jpg",
+          alt: "Des invités à la grande table de la maison, en plein repas, une planche de surf au premier plan et le chien de la maison sous la table.",
         },
         {
           time: "Sam",
           title: "Cinéma ou musique",
-          body: "Selon la programmation : cinéma, projection collective ou musique live. L'occasion de prolonger les discussions ou simplement de profiter de l'ambiance.",
+          body: "Projection ou musique live, selon la programmation de la maison.",
+          src: "/assets/book-a-stay/5.jpg",
+          alt: "Un coin du salon : banquettes basses et coussins, une guitare contre le mur et une planche sculptée près de la fenêtre.",
         },
         {
           time: "Dim",
           title: "Les saveurs d'ici",
-          body: "Un repas qui met la cuisine locale à l'honneur, pour découvrir les saveurs de notre région autour de la table.",
+          body: "Un repas qui met à l'honneur la cuisine de notre région.",
+          src: "/assets/book-a-stay/3.jpg",
+          alt: "La salle commune en plein jour : tapis rouges et coussins, une planche sculptée et des tables près des fenêtres lumineuses.",
         },
       ],
       note: "Le Sunset Tea est offert chaque jour. Les rencontres, les repas et les animations suivent le rythme de la maison ; leur déroulement peut varier selon la semaine.",
@@ -326,8 +368,8 @@ const COPY = {
   },
 } as const satisfies Record<Locale, unknown>;
 
-/** The strip at the foot of the page, which the route renders. */
-export const FOUNDATION_CLOSING = {
+/** The close of the page, on ink. */
+const CLOSING = {
   en: {
     heading: "Come for the waves. Take something more home.",
     body: [
@@ -347,111 +389,415 @@ export const FOUNDATION_CLOSING = {
 } as const satisfies Record<Locale, unknown>;
 
 /**
- * The Foundation, as the body of its own page — in either language.
- *
- * The order follows the house's copy: who the week is for and how it is
- * taught first, then what a day holds around the surfing, then the village
- * and the house, and only then the list of what is included, once the
- * reader knows what the list is a list of.
+ * The few words the page says itself, around the house's copy: the
+ * captions, the three things the week holds, and the screen-reader notes.
  */
-export function FoundationPackage({ locale = "en" }: { locale?: Locale }) {
+const UI = {
+  en: {
+    facts: "The week at a glance",
+    week: ["5 surf sessions · 10 h", "4 yoga sessions", "1 surfskate session"],
+    weekLabel: "What the week holds",
+    academy: "Imsouane Surf Academy",
+    whatsapp: " (WhatsApp, opens in a new tab)",
+  },
+  fr: {
+    facts: "La semaine en bref",
+    week: [
+      "5 séances de surf · 10 h",
+      "4 séances de yoga",
+      "1 séance de surfskate",
+    ],
+    weekLabel: "Ce que contient la semaine",
+    academy: "Imsouane Surf Academy",
+    whatsapp: " (WhatsApp, s'ouvre dans un nouvel onglet)",
+  },
+} as const satisfies Record<Locale, unknown>;
+
+const WEEK_ICONS = [Waves, PersonStanding, Footprints] as const;
+
+/** A WhatsApp chat with the house, the question already written. */
+function askHref(locale: Locale) {
+  const message = HOME_PROGRAMMES[locale].find(
+    (programme) => programme.slug === "foundation",
+  )!.message;
+  return `${WHATSAPP_HREF}?text=${encodeURIComponent(message)}`;
+}
+
+type Props = { locale: Locale };
+
+/** The way in, hero and close alike: a question on WhatsApp, as a pill. */
+function AskPill({ locale, onInk = false }: Props & { onInk?: boolean }) {
   const pkg = packageBySlug("foundation", locale);
-  const copy = COPY[locale];
+  return (
+    <a
+      href={askHref(locale)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        buttonVariants({ variant: onInk ? "sand" : "shellOutline" }),
+        PILL,
+        !onInk && "border bg-house-deep/30",
+      )}
+    >
+      <span className={cn("pill-disc", !onInk && "bg-house-shell/20")}>
+        <MessageCircle aria-hidden className="size-5" />
+      </span>
+      {pkg.bookLabel}
+      <span className="sr-only">{UI[locale].whatsapp}</span>
+    </a>
+  );
+}
+
+function FoundationHero({ locale }: Props) {
+  const pkg = packageBySlug("foundation", locale);
+  const [name, line] = pkg.title.split(" — ") as [string, string];
 
   return (
+    <PackagePageHero
+      id="the-foundation"
+      image={pkg.image}
+      imagePosition={pkg.imagePosition}
+      lines={[name, line]}
+      lede={COPY[locale].lede}
+      action={<AskPill locale={locale} />}
+      secondary={{
+        href: localizeHref(pkg.secondary.href, locale),
+        label: pkg.secondary.label,
+      }}
+      facts={pkg.facts}
+      factsLabel={UI[locale].facts}
+    />
+  );
+}
+
+/** The two groups, in the arch: three short sentences, the last in terracotta. */
+function LevelChapter({ locale }: Props) {
+  const t = COPY[locale].groups;
+  return (
+    <ArchChapter
+      id="your-level"
+      lines={sentences(t.title)}
+      body={t.body}
+      image={{
+        src: "/assets/video_analysis.JPG",
+        alt: t.alt,
+        position: "45% 50%",
+      }}
+    />
+  );
+}
+
+/* Motto --------------------------------------------------------------- */
+
+/** The programme's own three lines, on the home page's deep-ocean pause. */
+function FoundationMotto({ locale }: Props) {
+  return (
+    <MottoBand
+      line={packageBySlug("foundation", locale).subtitle}
+      caption={UI[locale].academy}
+    />
+  );
+}
+
+/* The method ---------------------------------------------------------- */
+
+/**
+ * The home surf chapter's frame: the session in a framed arch, held on
+ * screen from lg while the column beside it scrolls. The column opens on
+ * the heading with its second line set word by word on terracotta, then
+ * the method, then what the week holds, as the home page sets a package's
+ * facts: an icon over a short label, in three ruled columns.
+ */
+function MethodChapter({ locale }: Props) {
+  const method = COPY[locale].method;
+  const reset = COPY[locale].reset;
+  const ui = UI[locale];
+  const words = method.title.split(" ");
+  const firstLine = words.slice(0, 2).join(" ");
+  const secondLine = words.slice(2);
+  const resetLines = sentences(reset.title);
+
+  return (
+    <section id="the-method" className="page-section">
+      <div className="packages-layout page-wrap">
+        <div className="packages-frame [grid-area:frame]">
+          <div className="packages-frame-panel">
+            <div className="packages-frame-arch relative bg-house-sand">
+              <Image
+                src="/assets/imsouane_hero.jpg"
+                alt={method.alt}
+                fill
+                sizes="(min-width: 1024px) 38vw, 90vw"
+                style={{ objectPosition: "60% 50%" }}
+                className="object-cover"
+              />
+            </div>
+            <p
+              aria-hidden
+              className="mt-5 text-center text-xs font-semibold tracking-[0.24em] text-house-muted uppercase"
+            >
+              {ui.academy}
+            </p>
+          </div>
+        </div>
+
+        <div className="[grid-area:intro]">
+          <h2 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[0.92] tracking-[-0.035em]">
+            <span className="block">{firstLine}</span>
+            <span className="mt-[0.08em] flex flex-wrap gap-[0.12em]">
+              {secondLine.map((word) => (
+                <span
+                  key={word}
+                  className="rounded-[0.12em] bg-house-terracotta-light px-[0.08em] pb-[0.06em]"
+                >
+                  {word}
+                </span>
+              ))}
+            </span>
+          </h2>
+          <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-pretty text-house-muted lg:text-xl">
+            {method.body[0]}
+          </p>
+          {method.body.slice(1).map((paragraph) => (
+            <p
+              key={paragraph}
+              className="mt-5 max-w-[34rem] text-base leading-relaxed text-pretty"
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+
+        <div id="surf-move-reset" className="[grid-area:list]">
+          <h3 className="font-display text-[clamp(2rem,3.4vw,3.25rem)] leading-[1] tracking-[-0.03em]">
+            {resetLines.map((line, i) => (
+              <span
+                key={line}
+                className={cn(
+                  i === resetLines.length - 1 && "text-house-terracotta",
+                )}
+              >
+                {i > 0 && " "}
+                {line}
+              </span>
+            ))}
+          </h3>
+
+          <ul
+            aria-label={ui.weekLabel}
+            className="mt-7 grid grid-cols-3 border-y border-border"
+          >
+            {ui.week.map((label, i) => {
+              const Icon = WEEK_ICONS[i];
+              return (
+                <li
+                  key={label}
+                  className="flex flex-col items-center gap-2.5 px-2 py-5 text-center not-first:border-l not-first:border-border"
+                >
+                  <Icon
+                    aria-hidden
+                    className="size-5 text-house-terracotta"
+                    strokeWidth={1.5}
+                  />
+                  <span className="text-xs font-semibold tracking-[0.14em] text-balance uppercase">
+                    {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+
+          {reset.body.map((paragraph) => (
+            <p
+              key={paragraph}
+              className="mt-5 max-w-[34rem] text-base leading-relaxed text-pretty first-of-type:mt-7"
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Evenings ------------------------------------------------------------ */
+
+/**
+ * Sunset Tea over the rooftop, full screen, title and lead in two columns
+ * along its foot. The week follows as its own chapter (WeekChapter).
+ */
+function EveningsChapter({ locale }: Props) {
+  const tea = COPY[locale].tea;
+  return (
+    <EveningBand
+      id="sunset-tea"
+      src="/assets/rooftop.JPG"
+      alt={tea.alt}
+      title={tea.title}
+      body={tea.body}
+    />
+  );
+}
+
+const RAIL_LABEL = {
+  en: "The week, day by day",
+  fr: "La semaine, jour par jour",
+} as const satisfies Record<Locale, string>;
+
+/**
+ * The week as a pinned rail of days (WeekRail): the heading's last words
+ * on terracotta, one arch-photo card a day carried sideways by the scroll
+ * along a ticked axis.
+ */
+function WeekChapter({ locale }: Props) {
+  const rhythm = COPY[locale].rhythm;
+  const words = rhythm.heading.split(" ");
+  return (
+    <WeekRail
+      id="the-rhythm-of-the-house"
+      heading={[words.slice(0, 3).join(" "), words.slice(3)]}
+      intro={rhythm.intro}
+      entries={rhythm.entries}
+      note={rhythm.note}
+      label={RAIL_LABEL[locale]}
+    />
+  );
+}
+
+/* Roots and the house ------------------------------------------------- */
+
+/**
+ * The home page's Imsouane windows: each a full screen cut onto a
+ * photograph fixed to the viewport, so the pictures hold still while the
+ * windows' edges slide past them. The village first, then the house, each
+ * with its heading along the foot and its last word in terracotta.
+ */
+function RootsWindows({ locale }: Props) {
+  const roots = COPY[locale].roots;
+  const home = COPY[locale].home;
+  const windows = [
+    {
+      id: "roots",
+      src: "/assets/auction_1.jpg",
+      alt: roots.alts[0],
+      title: roots.title,
+      body: roots.body,
+    },
+    {
+      id: "since-2012",
+      src: "/assets/surf_fuel.jpg",
+      alt: home.alt,
+      title: home.title,
+      body: home.body,
+    },
+  ];
+
+  return (
+    <section className="page-section">
+      {windows.map((w) => {
+        const [lead, accent] = splitLast(w.title);
+        return (
+          <div key={w.id} id={w.id} className="place-window flex items-end">
+            <div className="place-window-media">
+              <Image
+                src={w.src}
+                alt={w.alt}
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
+            </div>
+            <div aria-hidden className="place-scrim place-scrim-deep absolute inset-0" />
+            <div className="place-copy relative text-house-shell">
+              <h2 className="max-w-[14ch] font-display text-[clamp(2.75rem,6vw,5.5rem)] leading-[1.02] tracking-[-0.03em] text-balance">
+                {lead}
+                <span className="text-house-terracotta-light">{accent}</span>
+              </h2>
+              <div className="mt-6 grid max-w-[60rem] gap-x-10 gap-y-4 min-[900px]:grid-cols-2">
+                {w.body.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="text-base leading-relaxed text-pretty md:text-lg"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/* Included and close ------------------------------------------------- */
+
+function IncludedChapter({ locale }: Props) {
+  const t = COPY[locale].included;
+  return (
+    <PackageIncluded
+      id="whats-included"
+      heading={t.heading}
+      intro={t.intro}
+      groups={t.groups}
+      notes={t.notes}
+    />
+  );
+}
+
+function FoundationClose({ locale }: Props) {
+  const pkg = packageBySlug("foundation", locale);
+  const t = CLOSING[locale];
+  return (
+    <PackageClose
+      id="ask"
+      heading={t.heading}
+      body={t.body}
+      action={<AskPill locale={locale} onInk />}
+      secondary={{
+        href: localizeHref(pkg.secondary.href, locale),
+        label: pkg.secondary.label,
+      }}
+      asideTitle={t.whatsapp}
+      locale={locale}
+    />
+  );
+}
+
+/**
+ * The Foundation, as its own page, in the home page's language.
+ *
+ * The hero is pinned and the rest of the page is one sand sheet that rises
+ * over it, as on the home page; its top is where the navbar stops being
+ * transparent (HERO_END_ID). The order follows the house's copy: who the
+ * week is for and how it is taught, the evenings and the week around the
+ * surfing, the village and the house, then the list of what is included,
+ * once the reader knows what the list is a list of. `children` closes the
+ * sheet, after the ask.
+ */
+export function FoundationPackage({
+  locale = "en",
+  children,
+}: {
+  locale?: Locale;
+  children?: ReactNode;
+}) {
+  return (
     <>
-      <PackageHero
-        package={pkg}
-        id="the-foundation"
-        tone="cream"
-        lede={copy.lede}
-        locale={locale}
-      />
-
-      <PackageFeature
-        id="your-level"
-        tone="sand"
-        side="left"
-        eyebrow={copy.groups.eyebrow}
-        title={copy.groups.title}
-        body={[...copy.groups.body]}
-        frames={[{ src: "/assets/video_analysis.JPG", alt: copy.groups.alt }]}
-      />
-
-      <PackageFeature
-        id="the-method"
-        tone="cream"
-        side="right"
-        eyebrow={copy.method.eyebrow}
-        title={copy.method.title}
-        body={[...copy.method.body]}
-        frames={[{ src: "/assets/imsouane_hero.jpg", alt: copy.method.alt }]}
-      />
-
-      <PackageFeature
-        id="surf-move-reset"
-        tone="sand"
-        side="left"
-        eyebrow={copy.reset.eyebrow}
-        title={copy.reset.title}
-        body={[...copy.reset.body]}
-        frames={[{ src: "/assets/yoga_session.jpg", alt: copy.reset.alt }]}
-      />
-
-      <PackageFeature
-        id="sunset-tea"
-        tone="cream"
-        side="right"
-        eyebrow={copy.tea.eyebrow}
-        title={copy.tea.title}
-        body={[...copy.tea.body]}
-        frames={[{ src: "/assets/rooftop.JPG", alt: copy.tea.alt }]}
-      />
-
-      <PackageDay
-        id="the-rhythm-of-the-house"
-        locale={locale}
-        heading={copy.rhythm.heading}
-        intro={copy.rhythm.intro}
-        entries={[...copy.rhythm.entries]}
-        note={copy.rhythm.note}
-      />
-
-      <PackageFeature
-        id="roots"
-        tone="sand"
-        layout="bleed"
-        side="left"
-        eyebrow={copy.roots.eyebrow}
-        title={copy.roots.title}
-        body={[...copy.roots.body]}
-        frames={[
-          { src: "/assets/auction_1.jpg", alt: copy.roots.alts[0] },
-          { src: "/assets/auction_2.jpg", alt: copy.roots.alts[1] },
-        ]}
-      />
-
-      <PackageFeature
-        id="since-2012"
-        tone="cream"
-        side="right"
-        eyebrow={copy.home.eyebrow}
-        title={copy.home.title}
-        body={[...copy.home.body]}
-        frames={[{ src: "/assets/surf_fuel.jpg", alt: copy.home.alt }]}
-      />
-
-      <PackageInclusions
-        id="whats-included"
-        tone="sand"
-        heading={copy.included.heading}
-        intro={[...copy.included.intro]}
-        groups={copy.included.groups.map((group) => ({
-          title: group.title,
-          items: [...group.items],
-        }))}
-        notes={[...copy.included.notes]}
-      />
+      <FoundationHero locale={locale} />
+      <HeroSheet>
+        <LevelChapter locale={locale} />
+        <FoundationMotto locale={locale} />
+        <MethodChapter locale={locale} />
+        <EveningsChapter locale={locale} />
+        <WeekChapter locale={locale} />
+        <RootsWindows locale={locale} />
+        <IncludedChapter locale={locale} />
+        <FoundationClose locale={locale} />
+        {children}
+      </HeroSheet>
     </>
   );
 }

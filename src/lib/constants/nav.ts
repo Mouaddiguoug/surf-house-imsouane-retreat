@@ -22,7 +22,7 @@ type NavLink = { href: string; label: Label };
 const CHAPTERS: NavLink[] = [
   { href: "/#imsouane", label: { en: "Imsouane", fr: "Imsouane" } },
   { href: "/#surf", label: { en: "Surf", fr: "Surf" } },
-  { href: "/#house", label: { en: "House", fr: "House" } },
+  { href: "/#rooms", label: { en: "House", fr: "House" } },
 ];
 
 /**

@@ -3,6 +3,7 @@ import { Fraunces, Manrope } from "next/font/google";
 import Providers from "./providers";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { MagneticPills } from "@/components/shared/magnetic-pills";
 import { StructuredData } from "@/components/shared/structured-data";
 import { BookStayDialog } from "@/features/booking/components/book-stay-dialog";
 import { SITE } from "@/lib/constants/site";
@@ -25,6 +26,8 @@ const fraunces = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
   axes: ["opsz", "SOFT"],
+  // Italic for the founder's quote on the home page.
+  style: ["normal", "italic"],
 });
 
 const manrope = Manrope({
@@ -131,6 +134,7 @@ export default async function RootLayout({
           <Footer locale={locale} />
           {/* One booking dialog for every "Book" button on every page. */}
           <BookStayDialog locale={locale} />
+          <MagneticPills />
         </Providers>
       </body>
     </html>

@@ -3,6 +3,13 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* The home hero is pinned only where all of it fits. Must match
+   HERO_PINNED_QUERY in lib/constants/hero.ts. */
+@custom-variant hero-pin {
+  @media (width >= 64rem) and (height >= 34rem) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -53,6 +60,10 @@
   --radius-2xl: var(--radius);
   --radius-3xl: var(--radius);
   --radius-4xl: var(--radius);
+  /* The exception: the two panels floating over the hero footage, and the
+     fields inside them, share the roundness of the pills beside them. */
+  --radius-panel: 1.5rem;
+  --radius-field: 0.875rem;
 }
 
 body {
@@ -82,7 +93,12 @@ body {
   --color-house-deep: #1c1c1c;
   --color-house-shell: #fdfbf7;
   --color-house-terracotta: #b85d43;
+  /* Terracotta tinted toward sand, for large type over footage, where the
+     full colour falls under 3:1. */
+  --color-house-terracotta-light: color-mix(in oklch, #b85d43 54%, #fdfbf7);
   --color-house-ocean: #638d95;
+  /* Ocean deepened toward ink, so shell text on it clears 4.5:1. */
+  --color-house-ocean-deep: color-mix(in oklch, #638d95 58%, #1c1c1c);
   --color-house-sage: #6e7f73;
   --color-house-stone: color-mix(in oklch, #1c1c1c 86%, #fdfbf7);
   --color-house-muted: color-mix(in oklch, #1c1c1c 76%, #fdfbf7);
@@ -530,49 +546,263 @@ body {
 }
 
 /*
- * Home hero wordmark: "Surf House", set in Fraunces at its largest optical
- * size and stretched edge to edge of the page wrap. The size is in cqi of
- * the h1 (a container), so it tracks the column, not the window. Line
- * height is cut to the cap height so the word sits on the foot of the frame.
- *
- * On load it rises out of its own clip, once. Readers who ask for less
- * motion get it already in place.
+ * Home hero. The footage is a montage that cuts from night to white walls,
+ * so the scrim is measured against white: three layers of Deep Night, one
+ * under the navbar, one rising from the foot, and from lg one coming in from
+ * the left under the title. Below lg the footage ends with the first screen
+ * and has to land on solid ink, because the card and the bar follow on it.
  */
-.hero-wordmark-text {
-  font-size: 18.45cqi;
-  font-weight: 400;
-  font-variation-settings: "opsz" 144, "SOFT" 30;
-  line-height: 0.78;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding-top: 0.06em;
-  margin-left: -0.03em;
-  text-shadow: 0 2px 40px color-mix(in srgb, var(--color-house-deep) 30%, transparent);
+.hero-scrim {
+  --d: var(--color-house-deep);
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--d) 72%, transparent),
+      color-mix(in srgb, var(--d) 58%, transparent) 7%,
+      transparent 24%
+    ),
+    linear-gradient(
+      to top,
+      var(--d),
+      color-mix(in srgb, var(--d) 72%, transparent) 30%,
+      color-mix(in srgb, var(--d) 50%, transparent) 52%,
+      transparent 80%
+    );
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-wordmark-text {
-    animation: hero-wordmark-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+@media (width >= 64rem) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--d) 72%, transparent),
+        color-mix(in srgb, var(--d) 58%, transparent) 7%,
+        transparent 24%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--d) 62%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        74% 92% at 12% 82%,
+        color-mix(in srgb, var(--d) 78%, transparent) 52%,
+        transparent 100%
+      );
   }
 }
-@keyframes hero-wordmark-rise {
-  from {
-    transform: translateY(105%);
+
+/* The round mark that opens every pill in the hero and the navbar. */
+@layer components {
+  .pill-disc {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background-color: var(--color-house-terracotta);
+    color: var(--color-house-shell);
   }
 }
 
 /*
- * Home hero departure. The hero is pinned (sticky) and the sand sheet after
- * it slides up over it, as in activy-landing's StaysUnder. Over that first
+ * Pill hover. Every pill that opens on a disc (the hero, the booking card,
+ * the navbar's Book, the place and stay links, the package cards) answers
+ * the pointer the same way:
+ *
+ * - A deep terracotta fill rises out of the disc and floods the pill from
+ *   the foot up (a clip-path circle anchored under the disc, so it grows
+ *   from the bottom-left corner). Terracotta is taken a step toward ink so
+ *   shell type on it clears 4.5:1.
+ * - The disc's own icon lifts out of the top while an arrow rises in from
+ *   below, so whatever the disc showed, it now says "go".
+ * - The pill leans toward the pointer (magnetic-pills.tsx sets `transform`;
+ *   the transition here is what makes it follow softly instead of jumping).
+ *
+ * Keyboard focus gets the fill and the arrow too. Readers who ask for less
+ * motion get the end states without the travel.
+ */
+:is(a, button):has(> .pill-disc) {
+  --pill-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pill-fill: color-mix(in oklch, var(--color-house-terracotta), var(--color-house-ink) 16%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 300ms var(--pill-ease),
+    border-color 300ms var(--pill-ease),
+    transform 600ms var(--pill-ease);
+}
+:is(a, button):has(> .pill-disc)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--pill-fill);
+  clip-path: circle(0% at 1.75rem 100%);
+  transition: clip-path 700ms var(--pill-ease);
+}
+:is(a, button):has(> .pill-disc):is(:hover, :focus-visible) {
+  border-color: transparent;
+  color: var(--color-house-shell);
+}
+:is(a, button):has(> .pill-disc):is(:hover, :focus-visible)::before {
+  clip-path: circle(170% at 1.75rem 100%);
+}
+
+.pill-disc {
+  position: relative;
+  overflow: hidden;
+}
+.pill-disc > svg,
+.pill-disc::after {
+  transition: translate 500ms var(--pill-ease, ease-out);
+}
+.pill-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: auto;
+  translate: 0 2.75rem;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+:is(a, button):is(:hover, :focus-visible) > .pill-disc > svg {
+  translate: 0 -2.75rem;
+}
+:is(a, button):is(:hover, :focus-visible) > .pill-disc::after {
+  translate: 0 0;
+  transition-delay: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button):has(> .pill-disc),
+  :is(a, button):has(> .pill-disc)::before,
+  .pill-disc > svg,
+  .pill-disc::after {
+    transition-duration: 0s;
+  }
+}
+
+/*
+ * The home rooms rail. It starts on the page column and runs to the
+ * window's right edge: the left padding is the column's own offset, and
+ * scroll-padding holds the snapped card on that line. Cards are sized so a
+ * slice of the next one always shows.
+ */
+.rooms-rail {
+  --rail-inset: max(var(--gutter), (100% - 1280px) / 2);
+  display: grid;
+  grid-auto-columns: min(82%, 22rem);
+  grid-auto-flow: column;
+  column-gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-inline: var(--rail-inset);
+  padding-bottom: 0.5rem;
+  scroll-padding-inline: var(--rail-inset);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.rooms-rail::-webkit-scrollbar {
+  display: none;
+}
+.rooms-rail:focus-visible {
+  outline-offset: -3px;
+}
+.rooms-card {
+  scroll-snap-align: start;
+}
+@media (width >= 640px) {
+  .rooms-rail {
+    grid-auto-columns: calc((100% - 1.5rem) / 2.15);
+    column-gap: 1.5rem;
+  }
+}
+@media (width >= 1024px) {
+  .rooms-rail {
+    grid-auto-columns: calc((100% - 3rem) / 3.2);
+  }
+}
+
+/*
+ * The rooms rail, driven by the page's scroll. From lg, on a screen tall
+ * enough to hold the heading and a card, the section becomes a track as tall
+ * as the rail is long, its content is pinned (sticky) for that whole length,
+ * and the rail slides left one pixel for every pixel scrolled, so the cards
+ * move at reading speed and the page lets go the moment the last one is in.
+ *
+ * No measuring: the rail's length is worked out from the same column formula
+ * that sizes the cards. With W the rail's width, i the inset and c a card,
+ * c = (W − 2i − 3rem) / 3.2, and the overhang past the window is
+ * 6c + 5 gaps + 2i − W = 0.875W − 1.75i + 1.875rem. In `translate` the
+ * percentage is W itself; in the track's height it is 100vw.
+ *
+ * The scroll timeline is the track's own (`view()`, `contain` range: from
+ * the moment it fills the window to the moment it starts to leave). Without
+ * scroll timelines, below lg, on short screens or with reduced motion, none
+ * of this applies and the rail is the swipeable row above.
+ */
+@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rooms-track {
+      --track-inset: max(var(--gutter), (100vw - 1280px) / 2);
+      height: calc(100svh + 0.875 * 100vw - 1.75 * var(--track-inset) + 1.875rem);
+      view-timeline: --rooms-track block;
+      /* The page's scroll-padding (kept for hash links under the navbar)
+         would otherwise start the timeline 5rem early. */
+      view-timeline-inset: 0px;
+    }
+    .rooms-pin {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100svh;
+      flex-direction: column;
+      justify-content: center;
+      overflow: clip;
+      /* Clears the navbar, which is solid sand over this sheet. */
+      padding-top: 5rem;
+    }
+    .rooms-pin .rooms-rail {
+      overflow: visible;
+      scroll-snap-type: none;
+      animation: rooms-slide linear both;
+      animation-timeline: --rooms-track;
+      animation-range: contain 0% contain 100%;
+    }
+    .rooms-pin .rooms-controls {
+      display: none;
+    }
+  }
+}
+@keyframes rooms-slide {
+  to {
+    translate: calc(-87.5% + 1.75 * max(var(--gutter), (100% - 1280px) / 2) - 1.875rem) 0;
+  }
+}
+
+/* The site's focus ring is charcoal, which the hero's dark ground hides. */
+.home-hero :focus-visible {
+  outline-color: var(--color-house-shell);
+}
+
+/*
+ * Home hero departure, only while it is pinned. The sand sheet after it
+ * slides up over it, as in activy-landing's StaysUnder. Over that first
  * screen of scroll the footage pushes in, the frame dims toward Deep Night,
- * and the titles lift, blur and fade out within the first fifth of a
- * screen, so only the footage is left for the sheet to cover.
+ * and the copy lifts and fades. At the end it is hidden outright, so no
+ * invisible control can be clicked.
  *
  * Driven by the root scroll timeline, with no JavaScript. Browsers without
  * scroll timelines, and readers who ask for less motion, keep the pin alone.
  */
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) and (height >= 34rem) {
     .hero-footage,
     .hero-dusk,
     .hero-copy {
@@ -587,11 +817,9 @@ body {
     .hero-dusk {
       animation-name: hero-dusk-fall;
     }
-    /* The titles leave first and fast: gone within the first fifth of a
-       screen of scroll, well before the sheet's edge gets to them. */
     .hero-copy {
       animation-name: hero-copy-lift;
-      animation-range: 0 22vh;
+      animation-range: 0 60vh;
     }
   }
 }
@@ -606,10 +834,13 @@ body {
   }
 }
 @keyframes hero-copy-lift {
+  25% {
+    opacity: 1;
+  }
   to {
     transform: translateY(-8vh);
     opacity: 0;
-    filter: blur(10px);
+    visibility: hidden;
   }
 }
 
@@ -653,7 +884,7 @@ body {
  */
 .place-window {
   position: relative;
-  height: 85svh;
+  height: 100svh;
   min-height: 30rem;
   clip-path: inset(0);
 }
@@ -665,315 +896,255 @@ body {
 .place-window > :not(.place-window-media) {
   z-index: 1;
 }
-
-/*
- * Home surf stack, after Eagle's Nest's "all-inclusive" list. From 900px
- * the title pins under the navbar and every row pins under the title at
- * the same line, so each row slides up over the one before. The title is
- * held to one line at a size that is a fraction of the viewport, which is
- * what lets its height (and so the rows' sticky line) be computed in CSS.
- * The photographs are sized to the space left under that line, so a row
- * always fits on screen while it is pinned.
- *
- * The highlighted word turns from ocean to terracotta as the stack is
- * read, tied to the stack's own position in the scroll.
- */
-.surf-stack {
-  --surf-nav: 5rem;
-  --surf-title: clamp(2.25rem, 9vw, 3rem);
-  --surf-head: calc(3.5rem + 1.1 * var(--surf-title));
+/* The copy stands on the page column, at the foot of the window. */
+.place-copy {
+  width: min(1280px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-bottom: clamp(2rem, 7vh, 4.5rem);
 }
-.surf-head {
-  min-height: var(--surf-head);
-  padding-bottom: 1.25rem;
-}
-.surf-title {
-  font-size: var(--surf-title);
-  line-height: 1.1;
-  text-wrap: balance;
-}
-/* Mixed in OKLCH through a registered percentage, so the turn from ocean
-   to terracotta runs through warm hues instead of through grey, which is
-   where a plain colour interpolation between the two passes. */
-@property --surf-mix {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-.surf-highlight {
-  color: color-mix(
-    in oklch,
-    var(--color-house-ocean),
-    var(--color-house-terracotta) var(--surf-mix)
-  );
-}
-@media (width >= 900px) {
-  .surf-stack {
-    --surf-title: clamp(2.5rem, 5.2vw, 4.75rem);
-  }
-  .surf-title {
-    white-space: nowrap;
-  }
-  .surf-head {
-    position: sticky;
-    top: var(--surf-nav);
-    z-index: 2;
-    height: var(--surf-head);
-  }
-  .surf-row {
-    position: sticky;
-    top: calc(var(--surf-nav) + var(--surf-head));
-  }
-  .surf-photo {
-    aspect-ratio: auto;
-    height: min(32rem, calc(100svh - var(--surf-nav) - var(--surf-head) - 6rem));
-    width: auto;
-    aspect-ratio: 4 / 5;
-  }
-}
-@supports (animation-timeline: view()) {
-  .surf-stack {
-    view-timeline: --surf-stack block;
-  }
-  .surf-highlight {
-    animation: surf-highlight linear both;
-    animation-timeline: --surf-stack;
-    animation-range: contain 0% contain 100%;
-  }
-}
-@keyframes surf-highlight {
-  to {
-    --surf-mix: 100%;
-  }
-}
-
-/*
- * "A little more life together", after Eagle's Nest's Cacao Dance page.
- *
- * One stage. A full-screen layer is pinned (sticky) for its whole length:
- * the frame, and a note at its right. The frame is the whole viewport with
- * a clip-path; while the intro (title and lead) scrolls up and fades, the
- * clip draws in from the full screen to a centred 9:5 window, so the
- * opening photograph of the house becomes the first picture in the frame.
- * Each moment after it owns a view timeline, and its photograph wipes up
- * into the frame as the moment rises into the middle of the screen
- * (timeline-scope lets the frame see the list's timelines).
- *
- * Below 900px nothing is pinned: the intro carries its own photograph and
- * every moment its own picture. Without scroll timelines, or with reduced
- * motion, the frame sits at its final size from the start and photographs
- * crossfade (reduced motion) or simply stack.
- */
-.life-stage {
-  position: relative;
-  background-color: color-mix(in oklch, var(--color-house-sage) 30%, var(--color-house-ink));
-  timeline-scope: --life-intro, --life-0, --life-1, --life-2, --life-3, --life-4;
-}
-.life-pin {
-  display: none;
-}
-.life-intro {
-  display: flex;
-  min-height: 100svh;
-  align-items: flex-start;
-  padding-top: 7rem;
-  padding-bottom: 4rem;
-}
-.life-moment {
-  padding-block: 3.5rem;
-}
-@media (width >= 900px) {
-  .life-pin {
-    /* The frame's final size: as wide as fits beside the words and the
-       note, never taller than the screen allows, and always narrow enough
-       to leave the note an 18rem column (3rem gap included) between the
-       frame's right edge and the page column's. */
-    --life-r: max(var(--gutter), calc((100vw - 1280px) / 2));
-    --life-gap: 3rem;
-    --life-w: min(
-      52vw,
-      calc((100svh - 12rem) * 1.8),
-      calc(100vw - 2 * (var(--life-r) + 18rem))
-    );
-    --life-ix: calc((100vw - var(--life-w)) / 2);
-    --life-iy: calc((100svh - var(--life-w) * 5 / 9) / 2);
-    position: sticky;
-    top: 0;
-    display: block;
-    height: 100svh;
-  }
-  .life-frame {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(var(--life-iy) var(--life-ix) round 0.25rem);
-  }
-  .life-shot {
-    position: absolute;
-    inset: 0;
-  }
-  /* The moments' words cross the frame's left edge, so every photograph
-     is dimmed a little toward Deep Night to keep them legible on sky. The
-     opening one is darker at the top, where the title sits. */
-  .life-shot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--color-house-deep) 22%, transparent);
-  }
-  .life-shot:first-child::after {
-    background: linear-gradient(
-      to bottom,
+/* The hero's scrim, anchored to each window rather than the viewport: Deep
+   Night rising from the foot and in from the left, under the copy. */
+.place-scrim {
+  background:
+    linear-gradient(
+      to top,
       color-mix(in srgb, var(--color-house-deep) 70%, transparent),
-      color-mix(in srgb, var(--color-house-deep) 25%, transparent) 55%,
-      color-mix(in srgb, var(--color-house-deep) 40%, transparent)
+      color-mix(in srgb, var(--color-house-deep) 30%, transparent) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 70% at 0% 100%,
+      color-mix(in srgb, var(--color-house-deep) 45%, transparent),
+      transparent 100%
     );
-  }
-  /* The note owns the column right of the frame: it starts a clear gap
-     after the frame's edge and ends on the page column, right-aligned. */
-  .life-note {
-    position: absolute;
-    top: 50%;
-    left: calc(100vw - var(--life-ix) + var(--life-gap));
-    right: var(--life-r);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    transform: translateY(-50%);
-    text-align: right;
-  }
-  .life-note > p {
-    max-width: 20rem;
-  }
-  .life-moments {
-    position: relative;
-    z-index: 1;
-    margin-top: -100svh;
-  }
-  .life-intro {
-    padding-top: 9rem;
-    view-timeline: --life-intro block;
-  }
-  .life-moment {
-    display: flex;
-    min-height: 100svh;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 0;
-  }
-  .life-moment-title {
-    max-width: 14ch;
-  }
-  .life-moment > :is(h3, p) {
-    text-shadow: 0 1px 18px color-mix(in srgb, var(--color-house-deep) 70%, transparent);
-  }
-  .life-moment:nth-child(2) { view-timeline: --life-0 block; }
-  .life-moment:nth-child(3) { view-timeline: --life-1 block; }
-  .life-moment:nth-child(4) { view-timeline: --life-2 block; }
-  .life-moment:nth-child(5) { view-timeline: --life-3 block; }
-  .life-moment:nth-child(6) { view-timeline: --life-4 block; }
+}
 
-  @supports (animation-timeline: view()) {
-    .life-shot:nth-child(n + 2) {
-      animation: life-wipe linear both;
-      animation-range: entry 30% entry 75%;
-    }
-    .life-shot:nth-child(2) { animation-timeline: --life-0; }
-    .life-shot:nth-child(3) { animation-timeline: --life-1; }
-    .life-shot:nth-child(4) { animation-timeline: --life-2; }
-    .life-shot:nth-child(5) { animation-timeline: --life-3; }
-    .life-shot:nth-child(6) { animation-timeline: --life-4; }
+/* A deeper scrim for windows whose copy runs to paragraphs, not a word:
+   the rise from the foot reaches higher, so the lines at its top still
+   stand on dark. */
+.place-scrim-deep {
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-house-deep) 82%, transparent),
+      color-mix(in srgb, var(--color-house-deep) 55%, transparent) 40%,
+      transparent 78%
+    ),
+    radial-gradient(
+      80% 70% at 0% 100%,
+      color-mix(in srgb, var(--color-house-deep) 45%, transparent),
+      transparent 100%
+    );
+}
 
-    @media (prefers-reduced-motion: no-preference) {
-      /* Full screen while the intro is up; drawn in as it leaves. */
-      .life-frame {
-        animation: life-draw-in linear both;
-        animation-timeline: --life-intro;
-        animation-range: exit 0% exit 100%;
-      }
-      .life-note {
-        animation: life-note-in linear both;
-        animation-timeline: --life-intro;
-        animation-range: exit 50% exit 100%;
-      }
-      .life-intro-copy {
-        animation: life-intro-out linear both;
-        animation-timeline: --life-intro;
-        animation-range: exit 0% exit 60%;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .life-shot:nth-child(n + 2) {
-        animation-name: life-fade;
-      }
-    }
+/* The evening ground: sage taken most of the way to ink, for dark bands. */
+.bg-house-evening {
+  background-color: color-mix(in oklch, var(--color-house-sage) 30%, var(--color-house-ink));
+}
+
+/*
+ * Home packages. Phone first: the heading, the arch, then the list. From
+ * lg the arch takes the left column, held on screen (sticky) while the
+ * heading and the list scroll past it on the right.
+ */
+.packages-layout {
+  display: grid;
+  grid-template-areas: "intro" "frame" "list";
+  row-gap: 3rem;
+}
+@media (width >= 64rem) {
+  .packages-layout {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "frame intro" "frame list";
+    column-gap: clamp(3rem, 7vw, 7rem);
+    row-gap: 3.5rem;
   }
 }
-@keyframes life-draw-in {
-  from {
-    clip-path: inset(0 0 round 0);
-  }
+
+/* The arch, framed twice: a fine outline, then a sand panel inside it. */
+.packages-frame {
+  --arch: 50% 50% var(--radius-panel) var(--radius-panel) / 34% 34% var(--radius-panel) var(--radius-panel);
+  justify-self: center;
+  width: min(100%, 30rem);
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-house-ink) 12%, transparent);
+  border-radius: var(--arch);
 }
-@keyframes life-note-in {
-  from {
-    opacity: 0;
-  }
+.packages-frame-panel {
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-house-ink) 10%, transparent);
+  border-radius: var(--arch);
+  background: var(--color-house-sand);
 }
-@keyframes life-intro-out {
-  to {
-    opacity: 0;
-    transform: translateY(-12vh);
-  }
+.packages-frame-arch {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50% 50% calc(var(--radius-panel) - 0.5rem) calc(var(--radius-panel) - 0.5rem) / 38% 38% calc(var(--radius-panel) - 0.5rem) calc(var(--radius-panel) - 0.5rem);
 }
-@keyframes life-wipe {
-  from {
-    clip-path: inset(100% 0 0 0);
+@media (width >= 64rem) {
+  .packages-frame {
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+    justify-self: stretch;
+    width: auto;
   }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes life-fade {
-  from {
-    opacity: 0;
+  .packages-frame-arch {
+    aspect-ratio: auto;
+    height: min(60svh, 38rem);
   }
 }
 
 /*
- * Review track, after Eagle's Nest's "What people say". Full bleed, with
- * its first quote starting on the page column's left edge and the rest
- * running off the right; both edges fade into the page so the track reads
- * as continuing. Each quote is a fixed measure, wide enough for large type
- * and narrow enough that two and a bit sit on a desktop screen.
- *
- * The track is positioned (`relative` on the element) on purpose: the
- * screen-reader labels inside its links are absolutely positioned, and an
- * unpositioned scroller does not contain them, so the off-screen quotes'
- * labels would widen the whole page and let it scroll sideways.
+ * The week rail (week-rail.tsx). The ground drifts across the run, from a
+ * sage morning to a terracotta evening, driven by --p (0 → 1) which the
+ * component writes while the stage is pinned; unpinned it stays at the
+ * morning. The track starts on the page column and runs past the window's
+ * right edge; each card carries its share of the axis under it, so the line
+ * runs unbroken, ticked every 4rem, with the day's marker sitting on it.
  */
-.review-track {
-  --review-start: max(var(--gutter), calc((100% - 1280px) / 2));
-  padding-inline: var(--review-start);
-  scroll-padding-inline: var(--review-start);
-  scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--review-start),
-    #000 calc(100% - var(--review-start)),
-    transparent
+.week-rail {
+  --p: 0;
+  --rail-inset: max(var(--gutter), (100vw - 1280px) / 2);
+  background-color: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--color-house-sage) 24%, var(--color-house-shell)) calc((1 - var(--p)) * 100%),
+    color-mix(in oklch, var(--color-house-terracotta) 20%, var(--color-house-shell))
   );
 }
-.review-track::-webkit-scrollbar {
+.week-viewport {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rail-inset);
+  scrollbar-width: none;
+}
+.week-viewport::-webkit-scrollbar {
   display: none;
 }
-.review-item {
-  width: min(85vw, 34rem);
+.week-viewport:focus-visible {
+  outline-offset: -3px;
 }
-.review-item:first-child {
-  padding-left: 0;
+.week-track {
+  display: flex;
+  width: max-content;
+  padding-inline: var(--rail-inset);
+  will-change: transform;
+}
+.week-item {
+  display: flex;
+  flex-direction: column;
+  width: min(80vw, 22rem);
+  padding-right: 1.25rem;
+  scroll-snap-align: start;
 }
 @media (width >= 900px) {
-  .review-item {
-    width: min(40vw, 38rem);
+  .week-item {
+    width: clamp(21rem, 27vw, 25rem);
+    padding-right: 1.75rem;
   }
+}
+.week-card {
+  transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.week-item[data-active] .week-card {
+  translate: 0 -0.875rem;
+}
+/* The arch: a round top over gently rounded feet. */
+.week-arch {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50% 50% 0.75rem 0.75rem / 42% 42% 0.75rem 0.75rem;
+}
+/* Pinned, the whole stage has to fit one screen, so the arch takes the
+   height the heading, the copy and the axis leave over. */
+.week-rail[data-pinned] .week-arch {
+  aspect-ratio: auto;
+  height: clamp(10rem, 100svh - 41rem, 20rem);
+}
+.week-axis {
+  border-top: 1px solid color-mix(in srgb, var(--color-house-ink) 70%, transparent);
+  background: repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-house-ink) 45%, transparent) 0 1px,
+      transparent 1px 4rem
+    )
+    top left / 100% 0.625rem no-repeat;
+}
+/* The clock pill's day changes with a short rise. */
+@media (prefers-reduced-motion: no-preference) {
+  .week-clock-in {
+    display: inline-block;
+    animation: review-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-card {
+    transition: none;
+  }
+}
+
+/*
+ * Review stage: the quote that has just come up rises a little into place.
+ * Readers who ask for less motion get the swap alone.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .review-in {
+    animation: review-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes review-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+
+/*
+ * The Original Stay (home). Phone first: the name, a room in its arch,
+ * then the sentence and the button. From lg the text takes the left
+ * column, the name at the top and the button at the foot, and the arch
+ * stands on the right as tall as the column.
+ */
+.stay-grid {
+  display: grid;
+  grid-template-areas: "head" "media" "detail";
+  row-gap: 2.5rem;
+}
+.stay-arch {
+  justify-self: center;
+  width: min(100%, 24rem);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50% 50% var(--radius-panel) var(--radius-panel) / 38% 38% var(--radius-panel) var(--radius-panel);
+}
+@media (width >= 64rem) {
+  .stay-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "head media" "detail media";
+    column-gap: clamp(3rem, 6vw, 6rem);
+    row-gap: 3rem;
+  }
+  .stay-arch {
+    width: auto;
+    height: min(78svh, 42rem);
+  }
+}
+/* A heading and a single paragraph: the two stay together, centred on the
+   arch's height, a step apart rather than split to its top and foot. */
+@media (width >= 64rem) {
+  .stay-grid-compact {
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: ". media" "head media" "detail media" ". media";
+    row-gap: 2.25rem;
+  }
+}
+
+/* The House page's room cards: the photograph under an arch, its top a
+   half-round over square-cut feet, as the reference's villa cards. */
+.room-arch {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 50% 50% 0.375rem 0.375rem / 40% 40% 0.375rem 0.375rem;
 }

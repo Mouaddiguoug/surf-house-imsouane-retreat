@@ -61,7 +61,7 @@ export function PackageCard({
     >
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-sm",
+          "relative w-full overflow-hidden rounded-panel",
           aspect === "landscape" && "aspect-4/3",
           aspect === "square" && "aspect-square",
           aspect === "portrait" && "aspect-4/5",

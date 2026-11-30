@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 
-import {
-  FOUNDATION_CLOSING,
-  FoundationPackage,
-} from "@/features/packages/components/foundation-package";
-import { PackageBooking } from "@/features/packages/components/package-booking";
+import { FoundationPackage } from "@/features/packages/components/foundation-package";
 import { OtherPackagesSection } from "@/features/packages/components/other-packages-section";
 import { packageBySlug } from "@/features/packages/data/packages";
 import { asLocale, localeAlternates } from "@/lib/i18n/locale";
@@ -35,25 +31,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Foundation, presented but not sold: the strip at the foot opens a
- * conversation rather than a checkout. The section ends on sand, so the
- * other products take shell.
+ * Foundation, presented but not sold, in the home page's language: every
+ * way in opens a conversation rather than a checkout. The other products
+ * close the sheet that rises over the hero.
  */
 export default async function FoundationPage({ params }: Props) {
   const locale = asLocale((await params).lang);
   const pkg = packageBySlug("foundation", locale);
-  const closing = FOUNDATION_CLOSING[locale];
 
   return (
     <main id="main" className="flex flex-1 flex-col">
-      <FoundationPackage locale={locale} />
-      <PackageBooking
-        package={pkg}
-        locale={locale}
-        heading={closing.heading}
-        body={[...closing.body]}
-      />
-      <OtherPackagesSection current={pkg.slug} ground="shell" locale={locale} />
+      <FoundationPackage locale={locale}>
+        <OtherPackagesSection current={pkg.slug} ground="shell" locale={locale} />
+      </FoundationPackage>
     </main>
   );
 }

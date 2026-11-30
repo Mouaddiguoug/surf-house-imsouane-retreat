@@ -1,7 +1,6 @@
 import { Sunrise, Sunset, Users } from "lucide-react";
-import Image from "next/image";
 
-import { SectionHeading } from "@/components/shared/section-heading";
+import { EveningBand } from "@/features/packages/components/package-chapters";
 import type { Locale } from "@/lib/i18n/locale";
 
 /** What the roof is actually used for, across a day. */
@@ -51,66 +50,40 @@ const COPY = {
 const ICONS = [Sunrise, Users, Sunset];
 
 /**
- * The first of the three house sections, and the anchor the navbar's "House"
- * link lands on.
- *
- * A full-bleed photograph with the copy on a card pulled up over its foot: the
- * three package sections above all sit inside the same 6xl measure, and after
- * three of those the page needs to change gear. The card also solves the
- * legibility problem — the roof is shot into a pale dawn sky, so text laid
- * directly over it would need a scrim heavy enough to lose the view.
+ * The rooftop, as the package pages' evening band: the roof full width
+ * under a deep scrim, the line about it and the paragraph along its foot.
+ * What it is used for across a day follows on the page ground, as three
+ * ruled columns with an icon each.
  */
 export function RooftopSection({ locale }: { locale: Locale }) {
   const t = COPY[locale];
-
   return (
-    <section
-      id="house"
-      className="border-border bg-background border-t pb-24 sm:pb-32"
-    >
-      <div className="relative h-[55vh] max-h-[640px] min-h-[360px] w-full">
-        <Image
-          src="/assets/rooftop.JPG"
-          alt={t.alt}
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        {/* Only along the foot, and only far enough to seat the card — the
-            sky is the reason to run this photo full-bleed. */}
-        <div
-          aria-hidden
-          className="from-house-deep/40 absolute inset-0 bg-gradient-to-t to-transparent to-40%"
-        />
-      </div>
-
-      <div className="relative mx-auto -mt-20 w-full max-w-6xl px-6 sm:-mt-28 sm:px-10">
-        <div className="border-border bg-house-shell text-house-ink shadow-card max-w-3xl rounded-3xl border p-8 sm:p-12">
-          <SectionHeading
-            title={t.title}
-            subtitle={t.subtitle}
-          />
-
-          <p className="mt-6 text-base leading-relaxed text-pretty">
-            {t.body}
-          </p>
-        </div>
-      </div>
-
-      <div className="mx-auto mt-12 grid w-full max-w-6xl gap-8 px-6 sm:grid-cols-3 sm:px-10">
-        {t.uses.map(({ title, body }, index) => {
-          const Icon = ICONS[index];
-          return (
-          <div key={title} className="border-border border-t pt-5">
-            <Icon aria-hidden className="text-house-clay size-5" />
-            <h3 className="font-display mt-3 text-lg">{title}</h3>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              {body}
-            </p>
-          </div>
-          );
-        })}
-      </div>
-    </section>
+    <>
+      <EveningBand
+        id="the-rooftop"
+        src="/assets/rooftop.JPG"
+        alt={t.alt}
+        title={t.subtitle}
+        body={[t.body]}
+      />
+      <section aria-label={t.title} className="page-section pt-12 md:pt-16">
+        <ul className="page-wrap grid gap-x-10 gap-y-8 border-house-ink/15 sm:grid-cols-3">
+          {t.uses.map(({ title, body }, index) => {
+            const Icon = ICONS[index]!;
+            return (
+              <li key={title} className="border-t border-house-ink/15 pt-6">
+                <Icon aria-hidden className="size-5 text-house-terracotta" strokeWidth={1.5} />
+                <h3 className="mt-4 font-display text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.05] tracking-[-0.02em]">
+                  {title}
+                </h3>
+                <p className="mt-3 text-base leading-relaxed text-pretty text-house-muted">
+                  {body}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
   );
 }

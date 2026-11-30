@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 
 import {
   FinalChapter,
-  HomeHero,
-  HouseChapter,
-  HouseLifeChapter,
   PeopleChapter,
   PlaceChapter,
   SurfChapter,
 } from "@/features/home/components/home-chapters";
+import { HomeHero } from "@/features/home/components/home-hero";
+import { FounderQuote } from "@/features/home/components/founder-quote";
+import { StayChapter } from "@/features/home/components/stay-chapter";
+import { RoomsRail } from "@/features/rooms/components/rooms-rail";
 import { HERO_END_ID } from "@/lib/constants/hero";
 import { asLocale, localeAlternates } from "@/lib/i18n/locale";
 import { openGraphFor } from "@/lib/i18n/metadata";
@@ -53,13 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The home page: eight chapters in the order the V1.5 brief fixes.
+ * The home page, in the order the V1.5 brief fixes.
  *
- * The House first, then the place, then surf and its experiences, then the
- * House's life, then real guests and plain answers, then the close. Three paths — Stay,
- * Surf, Already Booked — are offered at the end, and
- * nothing in between forces a choice: the two questions are optional and
- * only point the way.
+ * The House first, then surf and its experiences, the rooms, the place,
+ * then real guests and plain answers, then the close. Three paths — Stay,
+ * Surf, Already Booked — are offered at the end, and nothing in between
+ * forces a choice.
  */
 export default async function HomePage({ params }: Props) {
   const locale = asLocale((await params).lang);
@@ -72,16 +72,17 @@ export default async function HomePage({ params }: Props) {
         poster="/assets/hero_bg_vid_poster.jpg"
       />
       {/* The rest of the page is one sand sheet that slides up over the
-          pinned hero. Its top is also where the navbar stops being
+          pinned hero, its top corners rounded like the panels on it. Its top is also where the navbar stops being
           transparent (HERO_END_ID). */}
       <div
         id={HERO_END_ID}
-        className="relative z-10 bg-background pt-16 md:pt-20 min-[900px]:pt-24"
+        className="relative z-10 rounded-t-panel bg-background pt-14 md:pt-16 min-[900px]:pt-20"
       >
-        <HouseChapter locale={locale} />
-        <PlaceChapter locale={locale} />
+        <StayChapter locale={locale} />
+        <FounderQuote locale={locale} />
         <SurfChapter locale={locale} />
-        <HouseLifeChapter locale={locale} />
+        <RoomsRail locale={locale} />
+        <PlaceChapter locale={locale} />
         <PeopleChapter locale={locale} />
         <FinalChapter locale={locale} />
       </div>

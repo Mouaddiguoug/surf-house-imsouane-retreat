@@ -1,7 +1,7 @@
 "use client";
 
 import { Drawer } from "@base-ui/react/drawer";
-import { Menu, X } from "lucide-react";
+import { Menu, Waves, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +9,11 @@ import * as React from "react";
 
 import { contactChannels } from "@/components/shared/contact-channels";
 import { BookButton } from "@/features/booking/components/book-button";
-import { HERO_END_ID } from "@/lib/constants/hero";
+import {
+  HERO_END_ID,
+  HERO_PINNED_QUERY,
+  HERO_ROUTES,
+} from "@/lib/constants/hero";
 import { menuColumns, navLinks } from "@/lib/constants/nav";
 import { SITE } from "@/lib/constants/site";
 import {
@@ -23,10 +27,9 @@ import { cn } from "@/lib/utils/cn";
 /**
  * Site header.
  *
- * A solid sand bar with a 1px charcoal rule under it, on every page. The
- * V1.5 hero puts its footage in a frame beside the title rather than behind
- * it, so there is no dark first screen for a transparent bar to sit on, and
- * one state is simpler and steadier than two.
+ * Three parts on one line: the mark, the chapters centred on the window, and
+ * the language and the booking pill. Transparent over the home hero's
+ * footage; a solid sand bar with a 1px charcoal rule everywhere else.
  *
  * The bar still pulls the next section up under itself (negative bottom
  * margin equal to its height), because the product pages' photographs are
@@ -96,22 +99,29 @@ function LanguageSwitch({
 }
 
 /**
- * True while the home hero is still under the bar: the bar then goes
- * transparent, in shell, over the footage. Anywhere else, and once the
- * hero has scrolled away, it is the sand bar.
+ * True while a hero (the home page's, or another route in HERO_ROUTES) is
+ * still under the bar: the bar then goes transparent, in shell, over the
+ * picture. Anywhere else, and once the hero has scrolled away, it is the
+ * sand bar.
  */
 function useOverHero() {
   const pathname = usePathname() ?? "/";
-  const onHome = stripLocale(pathname) === "/";
+  const route = stripLocale(pathname);
+  const onHero = HERO_ROUTES.includes(route);
+  const onHome = route === "/";
   const [over, setOver] = React.useState(true);
 
   React.useEffect(() => {
-    if (!onHome) return;
+    if (!onHero) return;
     // The hero is pinned, so watch the top of the sheet rising over it.
+    // Where the home hero is not pinned its copy scrolls under the bar, so
+    // the bar turns solid as soon as anything moves; the other heroes keep
+    // it clear until the sheet reaches it.
     const sheet = document.getElementById(HERO_END_ID);
+    const pinned = window.matchMedia(HERO_PINNED_QUERY);
     const sync = () => {
       const top = sheet?.getBoundingClientRect().top ?? 0;
-      setOver(top > 80);
+      setOver(pinned.matches || !onHome ? top > 80 : window.scrollY < 32);
     };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
@@ -120,9 +130,9 @@ function useOverHero() {
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
     };
-  }, [onHome]);
+  }, [onHero, onHome]);
 
-  return onHome && over;
+  return onHero && over;
 }
 
 export function Navbar({ locale }: { locale: Locale }) {
@@ -157,12 +167,12 @@ export function Navbar({ locale }: { locale: Locale }) {
         {t.skip}
       </a>
 
-      <div className="page-wrap flex h-full items-center justify-between gap-4">
+      <div className="page-wrap flex h-full items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link
           href={localizeHref("/", locale)}
           aria-label={`${SITE.name} — ${t.home}`}
           className={cn(
-            "flex shrink-0 items-center gap-3 rounded-sm",
+            "flex shrink-0 items-center gap-3 justify-self-start rounded-sm",
             focusRing,
           )}
         >
@@ -209,14 +219,17 @@ export function Navbar({ locale }: { locale: Locale }) {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 justify-self-end sm:gap-3">
+          <LanguageSwitch locale={locale} />
           {/* A real button, not a link: it opens the booking dialog in place
               on whatever page the reader is on. */}
-          <LanguageSwitch locale={locale} />
           <BookButton
-            variant={overHero ? "shellOutline" : "clay"}
-            className="h-11 rounded-full border px-4 text-xs sm:px-6"
+            variant={overHero ? "sand" : "clay"}
+            className="h-11 gap-2.5 rounded-full px-4 text-sm tracking-normal normal-case sm:h-13 sm:pr-5 sm:pl-1"
           >
+            <span className="pill-disc hidden sm:inline-flex">
+              <Waves aria-hidden className="size-5" />
+            </span>
             {t.book}
           </BookButton>
 

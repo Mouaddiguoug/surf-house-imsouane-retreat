@@ -1,9 +1,29 @@
-import { PackageDay } from "@/features/packages/components/package-day";
-import { PackageFeature } from "@/features/packages/components/package-feature";
-import { PackageHero } from "@/features/packages/components/package-hero";
-import { PackageInclusions } from "@/features/packages/components/package-inclusions";
+import { ArrowRight, Plus } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { BookButton } from "@/features/booking/components/book-button";
+import {
+  ArchChapter,
+  EveningBand,
+  FramedChapter,
+  HeroSheet,
+  MottoBand,
+  PILL,
+  PackageClose,
+  PackageIncluded,
+  PackagePageHero,
+  PlaceWindow,
+  sentences,
+} from "@/features/packages/components/package-chapters";
+import { WeekRail } from "@/features/packages/components/week-rail";
+import {
+  PACKAGE_UI,
+  euros,
+  perLabel,
+} from "@/features/packages/data/package-ui";
 import { packageBySlug } from "@/features/packages/data/packages";
-import type { Locale } from "@/lib/i18n/locale";
+import { localizeHref, type Locale } from "@/lib/i18n/locale";
+import { cn } from "@/lib/utils/cn";
 
 /**
  * Every word on the page, in both languages, from the house's own copy for
@@ -96,7 +116,7 @@ const COPY = {
       alt: "A surfer riding a peeling right at dusk while another sits out on the shoulder, watching.",
     },
     week: {
-      heading: "Every day has its own story.",
+      heading: "Every day has its own story",
       intro:
         "We like to give each day a little character, while leaving everyone free to enjoy their stay their own way.",
       entries: [
@@ -104,31 +124,43 @@ const COPY = {
           time: "Mon–Tue",
           title: "Healthy & Focus",
           body: "Days inspired by wellbeing, balance and finding your focus. A chance to slow down, reconnect and take care of yourself.",
+          src: "/assets/yoga_session.jpg",
+          alt: "Four guests sitting cross-legged on mats on the rooftop for a morning yoga session, the sky pale behind them.",
         },
         {
           time: "Wed",
           title: "Let's Cook Together",
           body: "Join our cooking class, a moment to discover, prepare and share food together. It replaces the regular Wednesday dinner, at no additional charge.",
+          src: "/assets/book-a-stay/7.jpg",
+          alt: "The common room's kitchen end: a tiled table, shelves of jars and baskets, and a painted ceiling overhead.",
         },
         {
           time: "Thu–Fri",
           title: "Unleash Your Potential",
           body: "Days inspired by personal growth, curiosity and the willingness to try something new, at your own pace.",
+          src: "/assets/skateboard.JPG",
+          alt: "A girl in a pink skirt riding a skateboard down a concrete ramp in the village while friends and neighbours stand and watch.",
         },
         {
           time: "Fri",
           title: "Couscous Night",
           body: "Friday dinner means couscous at the house: a meal to enjoy together around the table.",
+          src: "/assets/surf_fuel.jpg",
+          alt: "Guests at the long table inside the house, mid-meal, a surfboard leaning in the foreground and the house dog underfoot.",
         },
         {
           time: "Sat",
           title: "Movie & Music Night",
           body: "A movie night or live music, depending on what's planned at the house.",
+          src: "/assets/book-a-stay/5.jpg",
+          alt: "A corner of the lounge: low cushioned seating, a guitar against the wall and a carved surfboard beside the window.",
         },
         {
           time: "Sun",
           title: "Local Gourmet",
           body: "A dinner inspired by local flavours, shared around our table.",
+          src: "/assets/book-a-stay/3.jpg",
+          alt: "The common room in daylight: red rugs and cushions, a carved surfboard, and tables set by the bright windows.",
         },
       ],
       note: "Our Sunset Tea is offered daily. Evening activities may vary, and participation is always optional. Healthy & Focus and Unleash Your Potential are themes rather than guaranteed workshops.",
@@ -223,7 +255,7 @@ const COPY = {
       alt: "Un surfeur sur une droite qui déroule au crépuscule, pendant qu'un autre attend sur l'épaule.",
     },
     week: {
-      heading: "Every day has its own story.",
+      heading: "Every day has its own story",
       intro:
         "Nous aimons donner une couleur différente aux journées et aux soirées, sans jamais obliger personne à participer.",
       entries: [
@@ -231,31 +263,43 @@ const COPY = {
           time: "Lun–Mar",
           title: "Healthy & Focus",
           body: "Deux journées placées sous le signe du bien-être, de l'équilibre et de la concentration. Une invitation à prendre soin de soi et à profiter pleinement de son temps.",
+          src: "/assets/yoga_session.jpg",
+          alt: "Quatre invités assis en tailleur sur des tapis sur le toit pour une séance de yoga du matin, le ciel pâle derrière eux.",
         },
         {
           time: "Mer",
           title: "Let's Cook Together",
           body: "Le mercredi, on se retrouve autour de notre Cooking Class : un moment pour cuisiner, apprendre et partager un repas autrement. L'atelier remplace le dîner habituel du mercredi, sans supplément.",
+          src: "/assets/book-a-stay/7.jpg",
+          alt: "Le coin cuisine de la salle commune : une table en mosaïque, des étagères de bocaux et de paniers, et un plafond peint.",
         },
         {
           time: "Jeu–Ven",
           title: "Unleash Your Potential",
           body: "Deux journées autour d'une idée simple : découvrir ce dont on est capable, oser essayer et progresser à son rythme.",
+          src: "/assets/skateboard.JPG",
+          alt: "Une fille en jupe rose descend une rampe en béton en skateboard dans le village, sous le regard d'amis et de voisins.",
         },
         {
           time: "Ven",
           title: "Couscous Night",
           body: "Le vendredi, le couscous est au menu du dîner. Un repas à partager ensemble à la maison.",
+          src: "/assets/surf_fuel.jpg",
+          alt: "Des invités à la grande table de la maison, en plein repas, une planche de surf au premier plan et le chien de la maison sous la table.",
         },
         {
           time: "Sam",
           title: "Movie & Music Night",
           body: "Cinéma, film partagé ou musique avec un groupe, selon la programmation du moment.",
+          src: "/assets/book-a-stay/5.jpg",
+          alt: "Un coin du salon : banquettes basses et coussins, une guitare contre le mur et une planche sculptée près de la fenêtre.",
         },
         {
           time: "Dim",
           title: "Local Gourmet",
           body: "Un dîner inspiré des saveurs locales, pour découvrir la cuisine de notre région autour de la table.",
+          src: "/assets/book-a-stay/3.jpg",
+          alt: "La salle commune en plein jour : tapis rouges et coussins, une planche sculptée et des tables près des fenêtres lumineuses.",
         },
       ],
       note: "Le Sunset Tea est offert chaque jour. Les animations et rendez-vous collectifs suivent le programme de la maison ; leur participation reste libre.",
@@ -292,89 +336,173 @@ export const ORIGINAL_STAY_CLOSING = {
   },
 } as const satisfies Record<Locale, unknown>;
 
+/** The few words the page says itself, around the house's copy. */
+const UI = {
+  en: {
+    facts: "The stay at a glance",
+    price: "Price",
+    since: "Surf & Soul · Since 2012",
+    extrasLabel: "What you can add",
+    extras: ["Group lessons", "Private coaching", "Board rental", "Wetsuit rental", "Yoga", "Surfskate"],
+    rail: "The week, day by day",
+  },
+  fr: {
+    facts: "Le séjour en bref",
+    price: "Prix",
+    since: "Surf & Soul · Depuis 2012",
+    extrasLabel: "Ce que tu peux ajouter",
+    extras: ["Cours collectifs", "Coaching privé", "Location de planche", "Location de combinaison", "Yoga", "Surfskate"],
+    rail: "La semaine, jour par jour",
+  },
+} as const satisfies Record<Locale, unknown>;
+
+type Props = { locale: Locale };
+
 /**
- * The Original Stay, as the body of its own page — in either language.
- *
- * The house's copy for this stay is about how it feels before it is about
- * what it contains, so the page runs the same way: the room and the daily
- * tea first, then the list, then the ocean as something you may or may not
- * want, then the week's rhythm and the people.
+ * The way in, hero and close alike: the book button, straight to the stay
+ * in the shop, as the home page's pill.
  */
-export function OriginalStayPackage({ locale = "en" }: { locale?: Locale }) {
+function BookPill({ locale, onInk = false }: Props & { onInk?: boolean }) {
   const pkg = packageBySlug("original-stay", locale);
-  const copy = COPY[locale];
+  return (
+    <BookButton
+      packageSlug={pkg.slug}
+      variant={onInk ? "sand" : "shellOutline"}
+      className={cn(PILL, !onInk && "border bg-house-deep/30")}
+    >
+      <span className={cn("pill-disc", !onInk && "bg-house-shell/20")}>
+        <ArrowRight aria-hidden className="size-5" />
+      </span>
+      {pkg.bookLabel}
+    </BookButton>
+  );
+}
+
+/**
+ * The Original Stay, as its own page, in the home page's language.
+ *
+ * The hero is pinned and the rest is one sand sheet rising over it. The
+ * house's copy for this stay is about how it feels before it is about what
+ * it contains, so the page runs the same way: the room, the daily tea and
+ * the week's rhythm, the ocean as something you may or may not want, the
+ * people, and only then the list of what is included, once the reader
+ * knows what it is a list of. `children` closes the sheet.
+ */
+export function OriginalStayPackage({
+  locale = "en",
+  children,
+}: {
+  locale?: Locale;
+  children?: ReactNode;
+}) {
+  const pkg = packageBySlug("original-stay", locale);
+  const t = COPY[locale];
+  const ui = UI[locale];
+  const closing = ORIGINAL_STAY_CLOSING[locale];
+  const secondary = {
+    href: localizeHref(pkg.secondary.href, locale),
+    label: pkg.secondary.label,
+  };
+  const price = pkg.rates
+    ? [
+        {
+          term: ui.price,
+          detail: `${PACKAGE_UI[locale].from} ${euros(pkg.rates.from, locale)} · ${perLabel(pkg, locale)}`,
+        },
+      ]
+    : [];
+  const week = t.week.heading.split(" ");
+  const surf = sentences(t.surf.title)[0]!.replace(/\.$/, "").split(" ");
 
   return (
     <>
-      <PackageHero
-        package={pkg}
+      <PackagePageHero
         id="the-original-stay"
-        tone="sand"
-        lede={copy.lede}
-        locale={locale}
+        image={pkg.image}
+        imagePosition={pkg.imagePosition}
+        lines={[pkg.title, pkg.subtitle]}
+        lede={t.lede}
+        action={<BookPill locale={locale} />}
+        secondary={secondary}
+        facts={[...price, ...pkg.facts]}
+        factsLabel={ui.facts}
+        bright
       />
-
-      <PackageFeature
-        id="your-room"
-        tone="cream"
-        side="left"
-        eyebrow={copy.room.eyebrow}
-        title={copy.room.title}
-        body={[...copy.room.body]}
-        frames={[{ src: "/assets/book_a_stay_1.JPG", alt: copy.room.alt }]}
-      />
-
-      <PackageFeature
-        id="sunset-tea"
-        tone="sand"
-        side="right"
-        eyebrow={copy.tea.eyebrow}
-        title={copy.tea.title}
-        body={[...copy.tea.body]}
-        frames={[{ src: "/assets/rooftop.JPG", alt: copy.tea.alt }]}
-      />
-
-      <PackageInclusions
-        id="whats-included"
-        tone="cream"
-        heading={copy.included.heading}
-        intro={[...copy.included.intro]}
-        groups={copy.included.groups.map((group) => ({
-          title: group.title,
-          items: [...group.items],
-          optional: "optional" in group && group.optional,
-        }))}
-        notes={[...copy.included.notes]}
-      />
-
-      <PackageFeature
-        id="surf-if-you-feel-like-it"
-        tone="sand"
-        side="left"
-        eyebrow={copy.surf.eyebrow}
-        title={copy.surf.title}
-        body={[...copy.surf.body]}
-        frames={[{ src: "/assets/imsouane_hero.jpg", alt: copy.surf.alt }]}
-      />
-
-      <PackageDay
-        id="every-day-has-its-own-story"
-        locale={locale}
-        heading={copy.week.heading}
-        intro={copy.week.intro}
-        entries={[...copy.week.entries]}
-        note={copy.week.note}
-      />
-
-      <PackageFeature
-        id="more-than-guests"
-        tone="cream"
-        side="right"
-        eyebrow={copy.guests.eyebrow}
-        title={copy.guests.title}
-        body={[...copy.guests.body]}
-        frames={[{ src: "/assets/book-a-stay/6.jpg", alt: copy.guests.alt }]}
-      />
+      <HeroSheet>
+        <ArchChapter
+          id="your-room"
+          lines={sentences(t.room.title)}
+          body={t.room.body}
+          image={{ src: "/assets/book-a-stay/2.jpg", alt: t.room.alt }}
+        />
+        <MottoBand line={pkg.subtitle} caption={ui.since} />
+        <EveningBand
+          id="sunset-tea"
+          src="/assets/rooftop.JPG"
+          alt={t.tea.alt}
+          title={t.tea.title}
+          body={t.tea.body}
+        />
+        <WeekRail
+          id="every-day-has-its-own-story"
+          heading={[week.slice(0, 3).join(" "), week.slice(3)]}
+          intro={t.week.intro}
+          entries={t.week.entries}
+          note={t.week.note}
+          label={ui.rail}
+        />
+        <FramedChapter
+          id="surf-if-you-feel-like-it"
+          image={{
+            src: "/assets/imsouane_hero.jpg",
+            alt: t.surf.alt,
+            position: "60% 50%",
+          }}
+          caption={t.surf.eyebrow}
+          heading={[surf.slice(0, 3).join(" "), surf.slice(3).join(" ")]}
+          body={t.surf.body}
+        >
+          <h3 className="text-xs font-semibold tracking-[0.24em] text-house-muted uppercase">
+            {ui.extrasLabel}
+          </h3>
+          <ul className="mt-5 flex flex-wrap gap-2.5">
+            {ui.extras.map((extra) => (
+              <li
+                key={extra}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-dashed border-house-ink/35 pr-4 pl-3 text-sm"
+              >
+                <Plus aria-hidden className="size-4 text-house-terracotta" strokeWidth={1.75} />
+                {extra}
+              </li>
+            ))}
+          </ul>
+        </FramedChapter>
+        <PlaceWindow
+          id="more-than-guests"
+          src="/assets/book-a-stay/6.jpg"
+          alt={t.guests.alt}
+          eyebrow={t.guests.eyebrow}
+          title={t.guests.title}
+          body={t.guests.body}
+        />
+        <PackageIncluded
+          id="whats-included"
+          heading={t.included.heading}
+          intro={t.included.intro}
+          groups={t.included.groups}
+          notes={t.included.notes}
+        />
+        <PackageClose
+          id="ask"
+          heading={closing.heading}
+          body={closing.body}
+          action={<BookPill locale={locale} onInk />}
+          secondary={secondary}
+          asideTitle={closing.whatsapp}
+          locale={locale}
+        />
+        {children}
+      </HeroSheet>
     </>
   );
 }

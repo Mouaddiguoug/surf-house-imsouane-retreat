@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 
-import {
-  GoldenLinesPackage,
-  goldenLinesClosing,
-} from "@/features/packages/components/golden-lines-package";
-import { PackageBooking } from "@/features/packages/components/package-booking";
+import { GoldenLinesPackage } from "@/features/packages/components/golden-lines-package";
 import { OtherPackagesSection } from "@/features/packages/components/other-packages-section";
 import { packageBySlug } from "@/features/packages/data/packages";
 import { asLocale, localeAlternates } from "@/lib/i18n/locale";
@@ -35,24 +31,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Golden Lines: presented, not sold. It was the Masterclass; the old address
- * redirects here (see `next.config.ts`).
+ * Golden Lines: presented, not sold, in the home page's language — every
+ * way in opens a conversation. It was the Masterclass; the old address
+ * redirects here (see `next.config.ts`). The other products close the sheet
+ * that rises over the hero.
  */
 export default async function GoldenLinesPage({ params }: Props) {
   const locale = asLocale((await params).lang);
   const pkg = packageBySlug("golden-lines", locale);
-  const closing = goldenLinesClosing(locale);
 
   return (
     <main id="main" className="flex flex-1 flex-col">
-      <GoldenLinesPackage locale={locale} />
-      <PackageBooking
-        package={pkg}
-        locale={locale}
-        heading={closing.heading}
-        body={[closing.body]}
-      />
-      <OtherPackagesSection current={pkg.slug} ground="sand" locale={locale} />
+      <GoldenLinesPackage locale={locale}>
+        <OtherPackagesSection current={pkg.slug} ground="shell" locale={locale} />
+      </GoldenLinesPackage>
     </main>
   );
 }

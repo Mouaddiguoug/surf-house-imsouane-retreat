@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 
-import { WHATSAPP_HREF } from "@/components/shared/contact-channels";
-import {
-  ORIGINAL_STAY_CLOSING,
-  OriginalStayPackage,
-} from "@/features/packages/components/original-stay-package";
-import { PackageBooking } from "@/features/packages/components/package-booking";
+import { OriginalStayPackage } from "@/features/packages/components/original-stay-package";
 import { OtherPackagesSection } from "@/features/packages/components/other-packages-section";
 import { packageBySlug } from "@/features/packages/data/packages";
 import { asLocale, localeAlternates } from "@/lib/i18n/locale";
@@ -35,27 +30,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** The Original Stay. The page ends on cream, so the strip at the foot takes sand. */
+/**
+ * The Original Stay, in the home page's language. The other products close
+ * the sheet that rises over the hero.
+ */
 export default async function OriginalStayPage({ params }: Props) {
   const locale = asLocale((await params).lang);
   const pkg = packageBySlug("original-stay", locale);
-  const closing = ORIGINAL_STAY_CLOSING[locale];
 
   return (
     <main id="main" className="flex flex-1 flex-col">
-      <OriginalStayPackage locale={locale} />
-      <PackageBooking
-        package={pkg}
-        locale={locale}
-        heading={closing.heading}
-        body={[...closing.body]}
-        secondary={{
-          href: WHATSAPP_HREF,
-          label: closing.whatsapp,
-          external: true,
-        }}
-      />
-      <OtherPackagesSection current={pkg.slug} ground="sand" locale={locale} />
+      <OriginalStayPackage locale={locale}>
+        <OtherPackagesSection current={pkg.slug} ground="shell" locale={locale} />
+      </OriginalStayPackage>
     </main>
   );
 }
