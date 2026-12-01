@@ -435,7 +435,7 @@ export function OriginalStayPackage({
           body={t.room.body}
           image={{ src: "/assets/book-a-stay/2.jpg", alt: t.room.alt }}
         />
-        <MottoBand line={pkg.subtitle} caption={ui.since} />
+        <MottoBand line={pkg.subtitle} caption={ui.since} flush />
         <EveningBand
           id="sunset-tea"
           src="/assets/rooftop.JPG"

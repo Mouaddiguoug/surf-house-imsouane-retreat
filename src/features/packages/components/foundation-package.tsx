@@ -1,5 +1,6 @@
 import {
   Footprints,
+  LifeBuoy,
   MessageCircle,
   PersonStanding,
   Waves,
@@ -502,11 +503,16 @@ function FoundationMotto({ locale }: Props) {
 /* The method ---------------------------------------------------------- */
 
 /**
- * The home surf chapter's frame: the session in a framed arch, held on
- * screen from lg while the column beside it scrolls. The column opens on
- * the heading with its second line set word by word on terracotta, then
- * the method, then what the week holds, as the home page sets a package's
- * facts: an icon over a short label, in three ruled columns.
+ * Two beats. First the method: the session in the framed arch, held on
+ * screen from lg while the column beside it scrolls, the heading with its
+ * second line set word by word on terracotta, the lead, and the second
+ * paragraph's closing three sentences pulled out large ("Less guessing.
+ * More understanding. Stronger foundations."), the way the page sets its
+ * other three-beat lines. The safety paragraph follows as its own note.
+ *
+ * Then Surf. Move. Reset.: the rooftop yoga across the page, and under it
+ * the title's three words as three columns, each with what it holds and
+ * its paragraph, so the week reads as its title says.
  */
 function MethodChapter({ locale }: Props) {
   const method = COPY[locale].method;
@@ -515,109 +521,160 @@ function MethodChapter({ locale }: Props) {
   const words = method.title.split(" ");
   const firstLine = words.slice(0, 2).join(" ");
   const secondLine = words.slice(2);
-  const resetLines = sentences(reset.title);
+  const [lead, measure, safety] = method.body;
+  const measureSentences = sentences(measure);
+  const measureIntro = measureSentences.slice(0, -3).join(" ");
+  const measureBeats = measureSentences.slice(-3);
+  const resetWords = sentences(reset.title);
+  // What each word holds: Surf the surf sessions, Move yoga and surfskate,
+  // Reset nothing scheduled at all.
+  const holds = [[0], [1, 2], []] as const;
 
   return (
-    <section id="the-method" className="page-section">
-      <div className="packages-layout page-wrap">
-        <div className="packages-frame [grid-area:frame]">
-          <div className="packages-frame-panel">
-            <div className="packages-frame-arch relative bg-house-sand">
-              <Image
-                src="/assets/imsouane_hero.jpg"
-                alt={method.alt}
-                fill
-                sizes="(min-width: 1024px) 38vw, 90vw"
-                style={{ objectPosition: "60% 50%" }}
-                className="object-cover"
-              />
+    <>
+      <section id="the-method" aria-labelledby="the-method-title" className="page-section">
+        <div className="packages-layout page-wrap">
+          <div className="packages-frame [grid-area:frame]">
+            <div className="packages-frame-panel">
+              <div className="packages-frame-arch relative bg-house-sand">
+                <Image
+                  src="/assets/imsouane_hero.jpg"
+                  alt={method.alt}
+                  fill
+                  sizes="(min-width: 1024px) 38vw, 90vw"
+                  style={{ objectPosition: "60% 50%" }}
+                  className="object-cover"
+                />
+              </div>
+              <p
+                aria-hidden
+                className="mt-5 text-center text-xs font-semibold tracking-[0.24em] text-house-muted uppercase"
+              >
+                {ui.academy}
+              </p>
             </div>
-            <p
-              aria-hidden
-              className="mt-5 text-center text-xs font-semibold tracking-[0.24em] text-house-muted uppercase"
+          </div>
+
+          <div className="[grid-area:intro]">
+            <h2
+              id="the-method-title"
+              className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[0.92] tracking-[-0.035em]"
             >
-              {ui.academy}
+              <span className="block">{firstLine}</span>
+              <span className="mt-[0.08em] flex flex-wrap gap-[0.12em]">
+                {secondLine.map((word) => (
+                  <span
+                    key={word}
+                    className="rounded-[0.12em] bg-house-terracotta-light px-[0.08em] pb-[0.06em]"
+                  >
+                    {word}
+                  </span>
+                ))}
+              </span>
+            </h2>
+            <p className="mt-7 max-w-136 text-lg leading-relaxed text-pretty text-house-muted lg:text-xl">
+              {lead}
+            </p>
+            <p className="mt-5 max-w-136 text-base leading-relaxed text-pretty">
+              {measureIntro}
             </p>
           </div>
-        </div>
 
-        <div className="[grid-area:intro]">
-          <h2 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[0.92] tracking-[-0.035em]">
-            <span className="block">{firstLine}</span>
-            <span className="mt-[0.08em] flex flex-wrap gap-[0.12em]">
-              {secondLine.map((word) => (
+          <div className="[grid-area:list] lg:self-start">
+            <p className="border-t border-border pt-8 font-display text-[clamp(2rem,3.4vw,3.25rem)] leading-[1.02] tracking-[-0.03em]">
+              {measureBeats.map((beat, i) => (
                 <span
-                  key={word}
-                  className="rounded-[0.12em] bg-house-terracotta-light px-[0.08em] pb-[0.06em]"
+                  key={beat}
+                  className={cn(
+                    "block",
+                    i === measureBeats.length - 1 && "text-house-terracotta",
+                  )}
                 >
-                  {word}
+                  {beat}
                 </span>
               ))}
-            </span>
+            </p>
+
+            <aside className="mt-12 flex max-w-136 gap-4 rounded-panel bg-house-sand p-6 md:p-7">
+              <LifeBuoy
+                aria-hidden
+                className="mt-0.5 size-6 shrink-0 text-house-terracotta"
+                strokeWidth={1.5}
+              />
+              <p className="text-base leading-relaxed text-pretty">{safety}</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="surf-move-reset"
+        aria-labelledby="surf-move-reset-title"
+        className="page-section"
+      >
+        <div className="page-wrap">
+          <h2 id="surf-move-reset-title" className="sr-only">
+            {reset.title}
           </h2>
-          <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-pretty text-house-muted lg:text-xl">
-            {method.body[0]}
-          </p>
-          {method.body.slice(1).map((paragraph) => (
-            <p
-              key={paragraph}
-              className="mt-5 max-w-[34rem] text-base leading-relaxed text-pretty"
-            >
-              {paragraph}
-            </p>
-          ))}
-        </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-panel bg-house-sand sm:aspect-[16/9] lg:aspect-[21/9]">
+            <Image
+              src="/assets/yoga_session.jpg"
+              alt={reset.alt}
+              fill
+              sizes="(min-width: 1400px) 1280px, 100vw"
+              style={{ objectPosition: "50% 35%" }}
+              className="object-cover"
+            />
+          </div>
 
-        <div id="surf-move-reset" className="[grid-area:list]">
-          <h3 className="font-display text-[clamp(2rem,3.4vw,3.25rem)] leading-[1] tracking-[-0.03em]">
-            {resetLines.map((line, i) => (
-              <span
-                key={line}
-                className={cn(
-                  i === resetLines.length - 1 && "text-house-terracotta",
-                )}
+          <ol className="mt-12 grid gap-10 md:mt-14 md:grid-cols-3 md:grid-rows-[auto_auto_1fr] md:gap-x-0 md:gap-y-0">
+            {resetWords.map((word, i) => (
+              <li
+                key={word}
+                className="not-first:border-t not-first:border-border not-first:pt-10 md:row-span-3 md:grid md:grid-rows-subgrid md:px-8 md:not-first:border-t-0 md:not-first:border-l md:not-first:pt-0 md:first:pl-0 md:last:pr-0"
               >
-                {i > 0 && " "}
-                {line}
-              </span>
-            ))}
-          </h3>
-
-          <ul
-            aria-label={ui.weekLabel}
-            className="mt-7 grid grid-cols-3 border-y border-border"
-          >
-            {ui.week.map((label, i) => {
-              const Icon = WEEK_ICONS[i];
-              return (
-                <li
-                  key={label}
-                  className="flex flex-col items-center gap-2.5 px-2 py-5 text-center not-first:border-l not-first:border-border"
+                <p
+                  aria-hidden
+                  className={cn(
+                    "font-display text-[clamp(2.5rem,4vw,3.75rem)] leading-[0.95] tracking-[-0.03em]",
+                    i === resetWords.length - 1 && "text-house-terracotta",
+                  )}
                 >
-                  <Icon
-                    aria-hidden
-                    className="size-5 text-house-terracotta"
-                    strokeWidth={1.5}
-                  />
-                  <span className="text-xs font-semibold tracking-[0.14em] text-balance uppercase">
-                    {label}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-
-          {reset.body.map((paragraph) => (
-            <p
-              key={paragraph}
-              className="mt-5 max-w-[34rem] text-base leading-relaxed text-pretty first-of-type:mt-7"
-            >
-              {paragraph}
-            </p>
-          ))}
+                  {word}
+                </p>
+                {/* Reset holds nothing scheduled; its empty row keeps the
+                    three paragraphs on one line from md. */}
+                {holds[i].length > 0 ? (
+                  <ul className="mt-6 flex flex-col gap-2.5">
+                    {holds[i].map((index) => {
+                      const Icon = WEEK_ICONS[index];
+                      return (
+                        <li
+                          key={index}
+                          className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.14em] uppercase"
+                        >
+                          <Icon
+                            aria-hidden
+                            className="size-5 text-house-terracotta"
+                            strokeWidth={1.5}
+                          />
+                          {ui.week[index]}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <div aria-hidden className="hidden md:block" />
+                )}
+                <p className="mt-5 text-base leading-relaxed text-pretty text-house-muted">
+                  {reset.body[i]}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 

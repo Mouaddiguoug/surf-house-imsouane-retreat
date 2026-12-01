@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { RoomsToggle } from "@/features/home/components/stay-rooms";
 import { packageBySlug } from "@/features/packages/data/packages";
 import type { Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils/cn";
@@ -20,6 +21,7 @@ const COPY = {
     subtitle:
       "Your room, daily breakfast and dinner at the house, with the freedom to add surf lessons, board rental, yoga and other activities as you wish.",
     alt: "A private room at the house: a made double bed, a painted mural along one wall, and light coming through the curtains from the sea-facing window.",
+    choose: "Choose your stay",
   },
   fr: {
     chips: ["Hébergement", "Petit-déjeuner", "Dîner", "Activités en option"],
@@ -27,6 +29,7 @@ const COPY = {
     subtitle:
       "Ta chambre, le petit-déjeuner et le dîner chaque jour à la maison, avec la liberté d'ajouter des cours de surf, la location de planche, du yoga et d'autres activités selon tes envies.",
     alt: "Une chambre privée de la maison : un grand lit fait, une fresque peinte sur un mur et la lumière qui filtre par les rideaux de la fenêtre côté mer.",
+    choose: "Choisir ton séjour",
   },
 } as const satisfies Record<Locale, unknown>;
 
@@ -95,18 +98,23 @@ export function StayChapter({ locale }: { locale: Locale }) {
           <p className="max-w-[32rem] text-lg leading-relaxed text-pretty text-house-muted lg:text-xl">
             {t.subtitle}
           </p>
-          <Link
-            href={stay.href}
-            className={cn(
-              buttonVariants({ variant: "clay" }),
-              "mt-8 h-14 gap-3 rounded-full py-1.5 pr-6 pl-1.5 text-sm tracking-normal normal-case",
-            )}
-          >
-            <span className="pill-disc">
-              <ArrowRight aria-hidden className="size-5" />
-            </span>
-            {stay.cta}
-          </Link>
+          {/* The way to the stay's page, and beside it the rooms, which
+              open straight under this section (StayRooms). */}
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <Link
+              href={stay.href}
+              className={cn(
+                buttonVariants({ variant: "clay" }),
+                "h-14 gap-3 rounded-full py-1.5 pr-6 pl-1.5 text-sm tracking-normal normal-case",
+              )}
+            >
+              <span className="pill-disc">
+                <ArrowRight aria-hidden className="size-5" />
+              </span>
+              {stay.cta}
+            </Link>
+            <RoomsToggle>{t.choose}</RoomsToggle>
+          </div>
         </div>
 
         <div className="stay-arch [grid-area:media] relative bg-house-sand">

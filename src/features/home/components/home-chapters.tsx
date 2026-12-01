@@ -13,9 +13,9 @@ import {
 } from "@/components/shared/contact-channels";
 import { buttonVariants } from "@/components/ui/button";
 import {
-  PackagesList,
+  PackageSections,
   type PackageItem,
-} from "@/features/home/components/packages-list";
+} from "@/features/home/components/package-sections";
 import { FAQ } from "@/features/home/data/faq";
 import {
   CUSTOM_SURF_FACTS,
@@ -71,9 +71,6 @@ const COPY = {
       words: ["The Place.", "The People.", "The Ocean."],
     },
     surf: {
-      band: "A conversation with the ocean.",
-      bandParts: ["A ", "conversation", " with the ocean."],
-      lead: "Accommodation and half-board at the House. Academy activities are optional and billed separately.",
       // The home cards' own photographs; each package page keeps its own.
       photos: {
         "custom-surf":
@@ -127,9 +124,6 @@ const COPY = {
       words: ["Le lieu.", "Les gens.", "L'océan."],
     },
     surf: {
-      band: "Une conversation avec l'océan.",
-      bandParts: ["Une ", "conversation", " avec l'océan."],
-      lead: "L'hébergement et la demi-pension à la House. Les activités Academy sont facultatives et facturées séparément.",
       photos: {
         "custom-surf":
           "Deux surfeurs traversent le sable mouillé, planche sous le bras, un promontoire dans la brume derrière eux et un autre surfeur au bord de l'eau.",
@@ -171,43 +165,47 @@ const COPY = {
 const SEVEN_FIVE =
   "grid gap-10 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[900px]:gap-16";
 
-/** The three paths every visitor is offered, in the hero and at the close. */
+/** The three paths every visitor is offered at the close. */
 const PATH_HREFS = ["/original-stay", "/custom-surf", "/upgrade"] as const;
 
 type ChapterProps = { locale: Locale };
 
+/**
+ * The three paths at the close, on its charcoal ground, in the buttons the
+ * rest of the page uses: Stay as the shell pill with the terracotta disc,
+ * Surf and Already Booked as underlined links beside it.
+ */
 function PathButtons({
   locale,
   className,
-  onDark = false,
 }: {
   locale: Locale;
   className?: string;
-  onDark?: boolean;
 }) {
+  const [first, ...rest] = PATH_HREFS;
+  const [firstLabel, ...restLabels] = COPY[locale].paths;
   return (
-    <div className={cn("flex flex-wrap gap-3", className)}>
-      {PATH_HREFS.map((href, index) => (
+    <div className={cn("flex flex-wrap items-center gap-x-7 gap-y-3", className)}>
+      <Link
+        href={localizeHref(first, locale)}
+        className="inline-flex h-14 items-center gap-3 rounded-full bg-house-shell py-1.5 pr-6 pl-1.5 text-sm font-semibold text-house-ink"
+      >
+        <span className="pill-disc">
+          <ArrowRight aria-hidden className="size-5" />
+        </span>
+        {firstLabel}
+      </Link>
+      {rest.map((href, i) => (
         <Link
           key={href}
           href={localizeHref(href, locale)}
-          className={cn(
-            buttonVariants({
-              variant: onDark
-                ? index === 0
-                  ? "sand"
-                  : "shellOutline"
-                : index === 0
-                  ? "clay"
-                  : "outline",
-            }),
-            "h-12 min-w-[7.5rem] px-6 text-xs",
-            !onDark &&
-              index > 0 &&
-              "border-house-ink rounded-xl font-semibold tracking-[0.14em] uppercase",
-          )}
+          className="group/link inline-flex min-h-11 items-center gap-2 border-b-2 border-house-terracotta-light text-base font-semibold text-house-shell"
         >
-          {COPY[locale].paths[index]}
+          {restLabels[i]}
+          <ArrowRight
+            aria-hidden
+            className="size-4 transition-transform duration-200 group-hover/link:translate-x-0.5 motion-reduce:transition-none"
+          />
         </Link>
       ))}
     </div>
@@ -321,11 +319,6 @@ const LONGBOARD_ALT = {
 
 export function SurfChapter({ locale }: ChapterProps) {
   const t = COPY[locale].surf;
-  const [before, word, after] = t.bandParts;
-  // Two lines: "A conversation" / "with the ocean.", the second set word by
-  // word on terracotta, so each word is its own block.
-  const firstLine = `${before}${word}`.trim();
-  const secondLine = after.trim().split(" ");
   const custom = packageBySlug("custom-surf", locale);
 
   // Custom Surf, which is sold, from the package data and leading with its
@@ -343,6 +336,14 @@ export function SurfChapter({ locale }: ChapterProps) {
       facts: [...CUSTOM_SURF_FACTS[locale]],
       href: custom.href,
       cta: custom.cta,
+      secondary: (
+        <BookButton
+          variant="ghost"
+          className="h-auto min-h-11 rounded-none border-0 border-b-2 border-house-terracotta bg-transparent px-0 text-base font-semibold tracking-normal text-house-ink normal-case hover:bg-transparent"
+        >
+          {custom.bookLabel}
+        </BookButton>
+      ),
       src: PHOTOS["custom-surf"].src,
       position: PHOTOS["custom-surf"].position,
       alt: t.photos["custom-surf"],
@@ -354,7 +355,6 @@ export function SurfChapter({ locale }: ChapterProps) {
       summary: programme.summary,
       meta: programme.facts[0].label,
       facts: [...programme.facts],
-      note: programme.note,
       href: localizeHref(programme.page, locale),
       cta: programme.explore,
       ask: {
@@ -371,41 +371,11 @@ export function SurfChapter({ locale }: ChapterProps) {
     })),
   ];
   return (
-    <section id="surf" className="page-section">
-      {/* After the reference's spa section: the open package's photograph
-          in a framed arch on the left, held while the right column scrolls;
-          the heading, the lead and the way in on the right, then the
-          packages as an accordion (PackagesList). */}
-      <PackagesList
-        items={items}
-        intro={
-          <>
-            <h2 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[0.92] tracking-[-0.035em]">
-              <span className="block">{firstLine}</span>
-              <span className="mt-[0.08em] flex flex-wrap gap-[0.12em]">
-                {secondLine.map((w) => (
-                  <span
-                    key={w}
-                    className="rounded-[0.12em] bg-house-terracotta-light px-[0.08em] pb-[0.06em]"
-                  >
-                    {w}
-                  </span>
-                ))}
-              </span>
-            </h2>
-            <p className="mt-7 max-w-[32rem] text-lg leading-relaxed text-pretty text-house-muted lg:text-xl">
-              {t.lead}
-            </p>
-            <BookButton className="mt-8 h-14 gap-3 rounded-full py-1.5 pr-6 pl-1.5 text-sm tracking-normal normal-case">
-              <span className="pill-disc">
-                <ArrowRight aria-hidden className="size-5" />
-              </span>
-              {custom.bookLabel}
-            </BookButton>
-          </>
-        }
-      />
-    </section>
+    // A plain wrapper: it keeps the #surf anchor, and each package below is
+    // its own labelled section.
+    <div id="surf">
+      <PackageSections items={items} />
+    </div>
   );
 }
 
@@ -527,7 +497,7 @@ export function FinalChapter({ locale }: ChapterProps) {
           <p className="text-house-shell/80 mt-6 max-w-[36ch] text-lg leading-relaxed text-pretty">
             {t.lead}
           </p>
-          <PathButtons locale={locale} onDark className="mt-10" />
+          <PathButtons locale={locale} className="mt-10" />
         </div>
 
         <div

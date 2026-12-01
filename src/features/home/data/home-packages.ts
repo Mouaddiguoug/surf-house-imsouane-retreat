@@ -38,7 +38,6 @@ export const HOME_PROGRAMMES = {
         { icon: "level", label: "Beginner & Inter." },
         { icon: "group", label: "Small groups" },
       ],
-      note: "Upcoming dates · Direct inquiry",
       page: "/foundation",
       explore: "Explore The Foundation",
       cta: "Ask about dates",
@@ -55,7 +54,6 @@ export const HOME_PROGRAMMES = {
         { icon: "star", label: "Inter. & Advanced" },
         { icon: "video", label: "Video analysis" },
       ],
-      note: "Limited spots · Small lineup group",
       page: "/golden-lines",
       explore: "Explore Classic Longboard",
       cta: "Ask about editions",
@@ -75,7 +73,6 @@ export const HOME_PROGRAMMES = {
         { icon: "level", label: "Débutant & inter." },
         { icon: "group", label: "Petits groupes" },
       ],
-      note: "Prochaines dates · Demande directe",
       page: "/foundation",
       explore: "Découvrir The Foundation",
       cta: "Demander les dates",
@@ -92,7 +89,6 @@ export const HOME_PROGRAMMES = {
         { icon: "star", label: "Inter. & avancé" },
         { icon: "video", label: "Analyse vidéo" },
       ],
-      note: "Places limitées · Petit groupe au line-up",
       page: "/golden-lines",
       explore: "Découvrir Classic Longboard",
       cta: "Demander les éditions",
@@ -108,7 +104,6 @@ export const HOME_PROGRAMMES = {
     subtitle: string;
     summary: string;
     facts: readonly HomeFact[];
-    note: string;
     /** The programme's own page, which the row's main button opens. */
     page: string;
     explore: string;

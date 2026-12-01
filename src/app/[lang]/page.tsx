@@ -9,6 +9,10 @@ import {
 import { HomeHero } from "@/features/home/components/home-hero";
 import { FounderQuote } from "@/features/home/components/founder-quote";
 import { StayChapter } from "@/features/home/components/stay-chapter";
+import {
+  RoomsReveal,
+  RoomsRevealProvider,
+} from "@/features/home/components/stay-rooms";
 import { RoomsRail } from "@/features/rooms/components/rooms-rail";
 import { HERO_END_ID } from "@/lib/constants/hero";
 import { asLocale, localeAlternates } from "@/lib/i18n/locale";
@@ -56,8 +60,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * The home page, in the order the V1.5 brief fixes.
  *
- * The House first, then surf and its experiences, the rooms, the place,
- * then real guests and plain answers, then the close. Three paths — Stay,
+ * The House first, its rooms held closed under it, then surf and its
+ * experiences, the place, then real guests and plain answers, then the
+ * close. Three paths — Stay,
  * Surf, Already Booked — are offered at the end, and nothing in between
  * forces a choice.
  */
@@ -78,10 +83,16 @@ export default async function HomePage({ params }: Props) {
         id={HERO_END_ID}
         className="relative z-10 rounded-t-panel bg-background pt-14 md:pt-16 min-[900px]:pt-20"
       >
-        <StayChapter locale={locale} />
+        {/* The rooms wait closed under the Original Stay until its
+            "Choose your stay" opens them. */}
+        <RoomsRevealProvider>
+          <StayChapter locale={locale} />
+          <RoomsReveal>
+            <RoomsRail locale={locale} />
+          </RoomsReveal>
+        </RoomsRevealProvider>
         <FounderQuote locale={locale} />
         <SurfChapter locale={locale} />
-        <RoomsRail locale={locale} />
         <PlaceChapter locale={locale} />
         <PeopleChapter locale={locale} />
         <FinalChapter locale={locale} />

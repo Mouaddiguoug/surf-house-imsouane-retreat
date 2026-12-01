@@ -281,9 +281,18 @@ export function ArchChapter({
  * The home page's pause on deep ocean: the yaz between two rules, one line
  * in the display italic, and a caption beneath in small capitals.
  */
-export function MottoBand({ line, caption }: { line: string; caption: string }) {
+export function MottoBand({
+  line,
+  caption,
+  flush = false,
+}: {
+  line: string;
+  caption: string;
+  /** No space after the band, when a full-bleed band follows it directly. */
+  flush?: boolean;
+}) {
   return (
-    <section aria-label={line} className="page-section">
+    <section aria-label={line} className={cn("page-section", flush && "pb-0!")}>
       <div className="flex flex-col items-center bg-house-ocean-deep px-[var(--gutter)] py-14 text-center text-house-shell md:py-16 lg:py-20">
         <div
           aria-hidden

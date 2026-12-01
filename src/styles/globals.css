@@ -943,9 +943,10 @@ body {
 }
 
 /*
- * Home packages. Phone first: the heading, the arch, then the list. From
- * lg the arch takes the left column, held on screen (sticky) while the
- * heading and the list scroll past it on the right.
+ * The framed arch chapter (FramedChapter on the package pages). Phone
+ * first: the heading, the arch, then the list. From lg the arch takes the
+ * left column, held on screen (sticky) while the heading and the list
+ * scroll past it on the right.
  */
 .packages-layout {
   display: grid;
@@ -1126,8 +1127,11 @@ body {
     column-gap: clamp(3rem, 6vw, 6rem);
     row-gap: 3rem;
   }
+  /* Fill the column; a square grown from the height spilled past it. */
   .stay-arch {
+    justify-self: stretch;
     width: auto;
+    aspect-ratio: auto;
     height: min(78svh, 42rem);
   }
 }
@@ -1141,6 +1145,27 @@ body {
   }
 }
 
+/*
+ * Home packages (package-sections.tsx). Each package is its own section on
+ * the Original Stay's grid (`stay-grid`, above). `stay-grid-flip` puts the
+ * photograph on the left from lg, so the run zigzags.
+ */
+@media (width >= 64rem) {
+  /* The name and the details sit together, centred on the photograph's
+     height, rather than split to its top and foot. */
+  .package-grid {
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: ". media" "head media" "detail media" ". media";
+    row-gap: 2.5rem;
+  }
+  .package-grid.stay-grid-flip {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    grid-template-areas: "media ." "media head" "media detail" "media .";
+  }
+  .package-grid .stay-arch {
+    height: min(72svh, 40rem);
+  }
+}
 /* The House page's room cards: the photograph under an arch, its top a
    half-round over square-cut feet, as the reference's villa cards. */
 .room-arch {

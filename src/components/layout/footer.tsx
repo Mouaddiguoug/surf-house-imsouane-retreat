@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -128,19 +128,27 @@ export function Footer({ locale }: { locale: Locale }) {
               )}
             </ul>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <BookButton className="h-12 w-full px-6 text-xs sm:w-auto">
+            {/* The page's own pair: the pill with the terracotta disc to
+                book, and an underlined link to write instead. */}
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <BookButton className="h-14 gap-3 rounded-full py-1.5 pr-6 pl-1.5 text-sm tracking-normal normal-case">
+                <span className="pill-disc">
+                  <ArrowRight aria-hidden className="size-5" />
+                </span>
                 {t.book}
               </BookButton>
               <Link
                 href={contactHref(locale)}
                 className={cn(
-                  linkClass,
-                  "border-house-ink text-house-ink mx-0 h-12 justify-center rounded-xl border px-5 text-xs font-semibold tracking-[0.14em] uppercase hover:no-underline hover:bg-house-ink/5",
-                  "w-full sm:w-auto",
+                  "group/link inline-flex min-h-11 items-center gap-2 border-b-2 border-house-terracotta text-base font-semibold text-house-ink",
+                  focusRing,
                 )}
               >
                 {t.contact}
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 transition-transform duration-200 group-hover/link:translate-x-0.5 motion-reduce:transition-none"
+                />
               </Link>
             </div>
           </div>
