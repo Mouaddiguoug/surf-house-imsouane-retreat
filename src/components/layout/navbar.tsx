@@ -290,7 +290,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                       <Drawer.Close
                         aria-label={t.closeMenu}
                         className={cn(
-                          "inline-flex size-11 cursor-pointer items-center justify-center rounded-xl",
+                          "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-house-ink",
                           "transition-colors duration-200 hover:bg-muted motion-reduce:transition-none",
                           focusRing,
                         )}
@@ -388,16 +388,21 @@ export function Navbar({ locale }: { locale: Locale }) {
                             ),
                           )}
                         </ul>
+                        {/* The bar's own controls: the language in the menu
+                            trigger's round outline, and the booking pill. */}
                         <div className="flex items-center gap-3">
                           <LanguageSwitch
                             locale={locale}
                             onNavigate={() => setMenuOpen(false)}
-                            className="border-house-ink h-12 border px-4"
+                            className="size-13 shrink-0 rounded-full border border-house-ink px-0 tracking-[0.12em] transition-colors duration-200 hover:bg-muted hover:no-underline motion-reduce:transition-none"
                           />
                           <BookButton
                             onClick={() => setMenuOpen(false)}
-                            className="h-12 flex-1 shrink-0 text-xs md:flex-none md:px-6"
+                            className="h-13 flex-1 shrink-0 justify-start gap-2.5 rounded-full pr-5 pl-1 text-sm tracking-normal normal-case md:flex-none"
                           >
+                            <span className="pill-disc">
+                              <Waves aria-hidden className="size-5" />
+                            </span>
                             {t.book}
                           </BookButton>
                         </div>

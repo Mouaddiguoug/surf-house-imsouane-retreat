@@ -90,24 +90,24 @@ export function BookStayDialog({ locale }: { locale: Locale }) {
             // `bottom: 0` as well as `top: 0`, and overriding only `top` left
             // the panel stretched between `top: 50%` and `bottom: 0` — half
             // the viewport, whatever its content.
-            "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:w-[min(36rem,calc(100vw-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:shadow-2xl sm:ring-1 sm:ring-foreground/10",
+            "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:w-[min(36rem,calc(100vw-3rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:overflow-hidden sm:rounded-panel sm:shadow-2xl sm:ring-1 sm:ring-foreground/10",
             "duration-300 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-4 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-4",
             "motion-reduce:animate-none",
           )}
         >
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border py-4 pr-3 pl-5 sm:pl-8">
+          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border py-5 pr-4 pl-5 sm:py-6 sm:pr-6 sm:pl-8">
             <div className="min-w-0">
-              <DialogTitle className="font-display text-xl leading-tight sm:text-2xl">
+              <DialogTitle className="font-display text-2xl leading-tight sm:text-3xl">
                 {t.title}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground mt-1 text-sm">
+              <DialogDescription className="text-muted-foreground mt-2 max-w-md text-sm leading-relaxed text-pretty">
                 {t.description}
               </DialogDescription>
             </div>
             <DialogClose
               aria-label={t.close}
               className={cn(
-                "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl",
+                "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-house-ink",
                 "transition-colors duration-200 hover:bg-muted motion-reduce:transition-none",
                 focusRing,
               )}
@@ -123,7 +123,7 @@ export function BookStayDialog({ locale }: { locale: Locale }) {
               {t.note}{" "}
               <Link
                 href={localizeHref("/legal/refunds", locale)}
-                className="text-house-tide underline underline-offset-4"
+                className="font-semibold text-foreground underline decoration-house-terracotta decoration-2 underline-offset-4"
               >
                 {t.policy}
               </Link>
@@ -159,17 +159,14 @@ function PackageList({ locale }: { locale: Locale }) {
         if (!entry.rates) return null;
         const href = bookingUrl(entry.slug);
         const row = cn(
-          "group border-border flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border p-5 text-left",
-          "transition-colors duration-200 hover:bg-muted motion-reduce:transition-none",
+          "group border-border flex w-full cursor-pointer items-center justify-between gap-4 rounded-panel border p-5 text-left sm:px-6",
+          "transition-colors duration-200 hover:border-house-ink/25 hover:bg-muted motion-reduce:transition-none",
           focusRing,
         );
         const content = (
           <>
             <span className="min-w-0">
-              <span className="text-muted-foreground block font-mono text-label tracking-[0.18em] uppercase">
-                {entry.name}
-              </span>
-              <span className="font-display mt-1 block text-lg leading-snug">
+              <span className="font-display block text-xl leading-snug">
                 {entry.title}
               </span>
               <span className="text-muted-foreground mt-1 block text-sm">
@@ -178,20 +175,23 @@ function PackageList({ locale }: { locale: Locale }) {
             </span>
             <span className="flex shrink-0 items-center gap-4">
               <span className="text-right">
-                <span className="text-muted-foreground block font-mono text-label tracking-[0.18em] uppercase">
+                <span className="text-muted-foreground block text-xs">
                   {t.from}
                 </span>
-                <span className="font-display block text-lg">
+                <span className="font-display block text-xl leading-tight">
                   {euros(entry.rates.from, locale)}
                 </span>
                 <span className="text-muted-foreground block text-xs">
                   / {perLabel(entry, locale)}
                 </span>
               </span>
-              <ArrowUpRight
+              {/* The site's terracotta disc: this way leaves for the shop. */}
+              <span
                 aria-hidden
-                className="text-muted-foreground size-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-              />
+                className="inline-flex size-11 items-center justify-center rounded-full bg-house-terracotta text-house-shell"
+              >
+                <ArrowUpRight className="size-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+              </span>
             </span>
           </>
         );
@@ -222,20 +222,25 @@ function PackageList({ locale }: { locale: Locale }) {
           href={localizeHref("/upgrade", locale)}
           onClick={close}
           className={cn(
-            "group border-house-ink/40 flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-dashed p-5 text-left",
-            "transition-colors duration-200 hover:bg-muted motion-reduce:transition-none",
+            "group border-house-ink/35 flex w-full cursor-pointer items-center justify-between gap-4 rounded-panel border border-dashed p-5 text-left sm:px-6",
+            "transition-colors duration-200 hover:border-house-ink/60 hover:bg-muted motion-reduce:transition-none",
             focusRing,
           )}
         >
           <span className="min-w-0">
-            <span className="font-display block text-lg leading-snug">
+            <span className="font-display block text-xl leading-snug">
               {t.booked}
             </span>
             <span className="text-muted-foreground mt-1 block text-sm">
               {t.bookedNote}
             </span>
           </span>
-          <ArrowRight aria-hidden className="text-muted-foreground size-5" />
+          <span
+            aria-hidden
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-house-ink"
+          >
+            <ArrowRight className="size-5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </span>
         </Link>
       </li>
     </ul>
